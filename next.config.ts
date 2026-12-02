@@ -19,7 +19,13 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: lanDevOrigins(),
   cacheComponents: true,
   partialPrefetching: false,
-  serverExternalPackages: ["@electric-sql/pglite", "pg"],
+  serverExternalPackages: [
+    "@electric-sql/pglite",
+    "pg",
+    "pg-connection-string",
+    "pgpass",
+    "pg-types",
+  ],
   turbopack: {
     rules: {
       "*.css": {

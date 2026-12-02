@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useI18n } from "@/components/locale-provider";
-import { telHref, type CallContact } from "@/lib/call-contacts";
+import { telHref, type CallContact } from "@/lib/call-contact-types";
 
 export function CallSheet({
   contacts,

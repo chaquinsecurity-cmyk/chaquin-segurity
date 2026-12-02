@@ -5,7 +5,7 @@ import { CallSheet } from "@/components/call-sheet";
 import { CameraWall } from "@/components/camera-wall";
 import { ClientHistoryPlayer } from "@/components/client-history-player";
 import { useI18n } from "@/components/locale-provider";
-import type { CallContact } from "@/lib/call-contacts";
+import type { CallContact } from "@/lib/call-contact-types";
 import type { CameraFeedItem } from "@/lib/camera-types";
 import type { ClientSupport } from "@/lib/client-support";
 

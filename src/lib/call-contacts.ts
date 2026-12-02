@@ -1,12 +1,9 @@
+import { type CallContact } from "@/lib/call-contact-types";
 import { getDb } from "@/lib/db";
 import { getLeadById } from "@/lib/leads";
 
-export type CallContact = {
-  name: string;
-  phone: string;
-  role: string | null;
-  primary: boolean;
-};
+export type { CallContact } from "@/lib/call-contact-types";
+export { telHref } from "@/lib/call-contact-types";
 
 export async function listCallContacts(leadId: number): Promise<CallContact[]> {
   const lead = await getLeadById(leadId);
@@ -57,8 +54,4 @@ export async function listCallContacts(leadId: number): Promise<CallContact[]> {
   });
 
   return contacts;
-}
-
-export function telHref(phone: string) {
-  return `tel:${phone.replace(/[^\d+]/g, "")}`;
 }
