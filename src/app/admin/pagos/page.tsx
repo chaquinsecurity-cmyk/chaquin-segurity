@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 async function PaymentsContent() {
   await connection();
-  if (!(await getAdminSession())) redirect("/admin/login");
+  if (!(await getAdminSession())) redirect("/control");
   const locale = await getRequestLocale();
   const t = getDictionary(locale);
   const payments = await listPaymentOverview();

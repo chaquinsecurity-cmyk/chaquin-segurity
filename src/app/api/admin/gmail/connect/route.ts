@@ -11,7 +11,7 @@ import {
 export async function GET(request: Request) {
   await connection();
   if (!(await getAdminSession())) {
-    return NextResponse.redirect(new URL("/admin/login", request.url));
+    return NextResponse.redirect(new URL("/control", request.url));
   }
 
   const app = await getGoogleOAuthApp();

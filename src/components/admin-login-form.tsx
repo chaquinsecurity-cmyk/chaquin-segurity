@@ -14,6 +14,8 @@ const fieldClass =
 type AdminLoginFormProps = {
   demoPassword: string | null;
   canRegister: boolean;
+  portal?: "control" | "staff";
+  redirectTo?: string;
 };
 
 function errorMessage(t: ReturnType<typeof useI18n>["t"], code: string | null) {
@@ -29,6 +31,8 @@ function errorMessage(t: ReturnType<typeof useI18n>["t"], code: string | null) {
       return auth.noPhone;
     case "closed":
       return auth.closed;
+    case "forbidden":
+      return auth.forbidden;
     case "email":
       return t.admin.ops.emailTaken;
     default:
@@ -39,6 +43,8 @@ function errorMessage(t: ReturnType<typeof useI18n>["t"], code: string | null) {
 export function AdminLoginForm({
   demoPassword,
   canRegister,
+  portal = "staff",
+  redirectTo = "/admin",
 }: AdminLoginFormProps) {
   const router = useRouter();
   const { t } = useI18n();
@@ -95,6 +101,7 @@ export function AdminLoginForm({
           email: String(data.get("email") ?? "").trim(),
           password: String(data.get("password") ?? ""),
           channel,
+          portal,
         }),
       });
       const payload = (await response.json()) as {
@@ -112,7 +119,7 @@ export function AdminLoginForm({
         return;
       }
       setStatus("success");
-      router.push("/admin");
+      router.push(redirectTo);
       router.refresh();
     } catch {
       setStatus("error");
@@ -137,7 +144,7 @@ export function AdminLoginForm({
         return;
       }
       setStatus("success");
-      router.push("/admin");
+      router.push(redirectTo);
       router.refresh();
     } catch {
       setStatus("error");

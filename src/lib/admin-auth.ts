@@ -105,6 +105,10 @@ export function canManageOps(session: AdminSession | null | false) {
   return Boolean(session && (session.role === "owner" || session.role === "admin"));
 }
 
+export function isPlatformAdmin(session: AdminSession | null | false) {
+  return canManageOps(session);
+}
+
 export async function getAdminSession(): Promise<AdminSession | null> {
   const store = await cookies();
   const token = store.get(ADMIN_SESSION_COOKIE)?.value;

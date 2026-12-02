@@ -235,6 +235,11 @@ const es = {
     email: "Correo del equipo",
     emailHint: "Usa el correo con el que te registraste.",
     auth: {
+      controlBadge: "Control",
+      controlTitle: "Panel de administrador",
+      controlBody:
+        "Esta página es solo para el administrador de CHAQUÍN SECURITY. Registra tu correo, crea una contraseña y confirma con el código que enviemos al correo o al celular. Después tendrás clientes, pagos, cámaras, equipo y novedades.",
+      forbidden: "Esta entrada es solo para el administrador.",
       register: "Crear cuenta",
       name: "Nombre",
       phone: "Celular",
@@ -682,6 +687,11 @@ const en: Dictionary = {
     email: "Team email",
     emailHint: "Use the email you registered with.",
     auth: {
+      controlBadge: "Control",
+      controlTitle: "Administrator panel",
+      controlBody:
+        "This page is only for the CHAQUÍN SECURITY administrator. Register your email, create a password, and confirm with the code we send to email or phone. Then you get clients, payments, cameras, team, and incidents.",
+      forbidden: "This entry is for the administrator only.",
       register: "Create account",
       name: "Name",
       phone: "Mobile phone",
@@ -1124,6 +1134,11 @@ const pt: Dictionary = {
     email: "E-mail da equipe",
     emailHint: "Use o e-mail com o qual você se cadastrou.",
     auth: {
+      controlBadge: "Controle",
+      controlTitle: "Painel do administrador",
+      controlBody:
+        "Esta página é só para o administrador da CHAQUÍN SECURITY. Cadastre o e-mail, crie uma senha e confirme com o código enviado ao e-mail ou ao celular. Depois você terá clientes, pagamentos, câmeras, equipe e ocorrências.",
+      forbidden: "Esta entrada é só para o administrador.",
       register: "Criar conta",
       name: "Nome",
       phone: "Celular",

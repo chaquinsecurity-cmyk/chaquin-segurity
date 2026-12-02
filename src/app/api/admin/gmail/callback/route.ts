@@ -14,7 +14,7 @@ export async function GET(request: Request) {
   const admin = new URL("/admin", origin);
 
   if (!(await getAdminSession())) {
-    return NextResponse.redirect(new URL("/admin/login", origin));
+    return NextResponse.redirect(new URL("/control", origin));
   }
 
   const url = new URL(request.url);

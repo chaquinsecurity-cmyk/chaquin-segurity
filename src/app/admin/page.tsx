@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 async function AdminContent() {
   await connection();
   const session = await getAdminSession();
-  if (!session) redirect("/admin/login");
+  if (!session) redirect("/control");
 
   const leads = await listLeads();
   return (

@@ -14,7 +14,12 @@ async function readBody(request: Request) {
     try {
       const body: unknown = await request.json();
       if (!body || typeof body !== "object") {
-        return { email: "", password: "", channel: "email" as OtpChannel };
+        return {
+          email: "",
+          password: "",
+          channel: "email" as OtpChannel,
+          portal: "staff" as const,
+        };
       }
       return {
         email: "email" in body ? String(body.email ?? "").trim() : "",
@@ -23,9 +28,16 @@ async function readBody(request: Request) {
           "channel" in body && body.channel === "phone"
             ? ("phone" as const)
             : ("email" as const),
+        portal:
+          "portal" in body && body.portal === "control" ? "control" : "staff",
       };
     } catch {
-      return { email: "", password: "", channel: "email" as OtpChannel };
+      return {
+        email: "",
+        password: "",
+        channel: "email" as OtpChannel,
+        portal: "staff" as const,
+      };
     }
   }
   const form = await request.formData();
@@ -36,11 +48,15 @@ async function readBody(request: Request) {
       String(form.get("channel") ?? "") === "phone"
         ? ("phone" as const)
         : ("email" as const),
+    portal:
+      String(form.get("portal") ?? "") === "control"
+        ? ("control" as const)
+        : ("staff" as const),
   };
 }
 
 export async function POST(request: Request) {
-  const { email, password, channel } = await readBody(request);
+  const { email, password, channel, portal } = await readBody(request);
 
   if (!password) {
     return NextResponse.json({ error: "invalid" }, { status: 400 });
@@ -50,6 +66,9 @@ export async function POST(request: Request) {
     const staff = await authenticateStaff(email, password);
     if (!staff) {
       return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+    }
+    if (portal === "control" && staff.role === "supervisor") {
+      return NextResponse.json({ error: "forbidden" }, { status: 403 });
     }
     const otp = await startOtpChallenge(staff, channel);
     if (!otp.ok) {

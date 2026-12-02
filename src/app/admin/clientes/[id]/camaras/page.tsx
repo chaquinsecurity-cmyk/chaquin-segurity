@@ -31,7 +31,7 @@ async function CamerasContent({
   params: Promise<{ id: string }>;
 }) {
   await connection();
-  if (!(await getAdminSession())) redirect("/admin/login");
+  if (!(await getAdminSession())) redirect("/control");
 
   const { id } = await params;
   const leadId = parseLeadId(id);

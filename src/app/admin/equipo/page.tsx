@@ -18,6 +18,7 @@ export const metadata: Metadata = {
 async function TeamContent() {
   await connection();
   const session = await getAdminSession();
+  if (!session) redirect("/control");
   if (!canManageOps(session)) redirect("/admin");
   const locale = await getRequestLocale();
   const t = getDictionary(locale);
