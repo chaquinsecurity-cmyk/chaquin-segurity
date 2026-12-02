@@ -22,16 +22,10 @@ export default async function ControlPage() {
   const canRegister = (await countStaff()) === 0;
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-6 py-12">
-      <p className="text-xs font-medium tracking-[0.38em] text-accent uppercase">
-        {t.admin.auth.controlBadge}
-      </p>
-      <h1 className="mt-3 font-display text-3xl font-medium sm:text-4xl">
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-6 py-16">
+      <h1 className="font-display text-3xl font-medium sm:text-4xl">
         {t.admin.auth.controlTitle}
       </h1>
-      <p className="mt-3 text-sm leading-6 text-white/70">
-        {t.admin.auth.controlBody}
-      </p>
       <div className="mt-8">
         <AdminLoginForm
           canRegister={canRegister}
