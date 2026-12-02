@@ -1,6 +1,5 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { PGlite } from "@electric-sql/pglite";
 import { Pool } from "pg";
 
 export type QueryResult<T> = {
@@ -48,12 +47,19 @@ function applyMigrations(execSql: (sql: string) => Promise<unknown>) {
 }
 
 async function createDb(): Promise<DbClient> {
-  const connectionString = process.env.DATABASE_URL;
+  const connectionString = process.env.DATABASE_URL?.trim();
 
   if (connectionString) {
     return wrapQuery(new Pool({ connectionString }));
   }
 
+  if (process.env.VERCEL) {
+    throw new Error(
+      "DATABASE_URL is required on Vercel. Add it in Project Settings → Environment Variables.",
+    );
+  }
+
+  const { PGlite } = await import("@electric-sql/pglite");
   const pglite = new PGlite();
   await applyMigrations((sql) => pglite.exec(sql));
   return wrapQuery(pglite);
