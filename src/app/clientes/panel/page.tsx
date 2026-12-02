@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { ClientChrome } from "@/components/client-chrome";
 import { ClientPanel } from "@/components/client-panel";
 import { LogoutForm } from "@/components/session-actions";
+import { listCallContacts } from "@/lib/call-contacts";
 import { listClientCameras, toCameraFeed } from "@/lib/client-portal";
 import { getClientSession } from "@/lib/client-session";
 import { getClientSupport } from "@/lib/client-support";
@@ -20,6 +21,9 @@ async function PanelContent() {
   if (!session) redirect("/clientes/login");
 
   const cameras = toCameraFeed(await listClientCameras(session.id));
+  const contacts = session.lead_id
+    ? await listCallContacts(session.lead_id)
+    : [];
 
   return (
     <ClientChrome action={<LogoutForm action="/api/client/logout" />}>
@@ -28,6 +32,7 @@ async function PanelContent() {
           clientName={session.name}
           cameras={cameras}
           support={getClientSupport()}
+          contacts={contacts}
         />
       </main>
     </ClientChrome>

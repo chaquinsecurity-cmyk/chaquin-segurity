@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { getAdminSession } from "@/lib/admin-auth";
+import { canManageOps, getAdminSession } from "@/lib/admin-auth";
 import {
   addClientPayment,
   isPaymentStatus,
@@ -14,7 +14,7 @@ function parseDate(value: unknown) {
 
 export async function POST(request: Request) {
   await connection();
-  if (!(await getAdminSession())) {
+  if (!canManageOps(await getAdminSession())) {
     return Response.json({ error: "unauthorized" }, { status: 401 });
   }
 
@@ -71,7 +71,7 @@ export async function POST(request: Request) {
 
 export async function PATCH(request: Request) {
   await connection();
-  if (!(await getAdminSession())) {
+  if (!canManageOps(await getAdminSession())) {
     return Response.json({ error: "unauthorized" }, { status: 401 });
   }
 

@@ -1,8 +1,10 @@
 import { connection } from "next/server";
+import { AdminNav } from "@/components/admin-nav";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { LocaleProvider } from "@/components/locale-provider";
 import { Logo } from "@/components/logo";
 import { DocumentLang } from "@/components/document-lang";
+import { getAdminSession } from "@/lib/admin-auth";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getRequestLocale } from "@/lib/i18n/locale";
 
@@ -15,6 +17,7 @@ export async function AdminChrome({ children, action }: AdminChromeProps) {
   await connection();
   const locale = await getRequestLocale();
   const t = getDictionary(locale);
+  const session = await getAdminSession();
 
   return (
     <LocaleProvider locale={locale} t={t}>
@@ -29,6 +32,7 @@ export async function AdminChrome({ children, action }: AdminChromeProps) {
               <Logo mark={false} />
             </a>
             <div className="flex items-center gap-2 sm:gap-3">
+              {session ? <AdminNav session={session} t={t} /> : null}
               <LanguageSwitcher current={locale} label={t.nav.languages} />
               <p className="hidden text-xs font-medium tracking-[0.28em] text-zinc-400 uppercase sm:block">
                 {t.admin.badge}

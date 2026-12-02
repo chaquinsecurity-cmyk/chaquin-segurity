@@ -28,6 +28,7 @@ export function AdminLoginForm({ demoPassword }: AdminLoginFormProps) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          email: String(data.get("email") ?? "").trim(),
           password: String(data.get("password") ?? ""),
         }),
       });
@@ -59,6 +60,16 @@ export function AdminLoginForm({ demoPassword }: AdminLoginFormProps) {
         action="/api/admin/login"
         onSubmit={onSubmit}
       >
+        <label className="flex flex-col gap-2 text-sm text-muted">
+          {t.admin.email}
+          <input
+            name="email"
+            type="email"
+            autoComplete="username"
+            className={fieldClass}
+          />
+          <span className="text-xs text-muted">{t.admin.emailHint}</span>
+        </label>
         <label className="flex flex-col gap-2 text-sm text-muted">
           {t.admin.password}
           <input

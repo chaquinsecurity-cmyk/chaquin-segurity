@@ -5,22 +5,30 @@ import {
   adminSessionCookieOptions,
   createAdminSessionToken,
 } from "@/lib/admin-auth";
+import { authenticateStaff } from "@/lib/staff";
 
-async function readPassword(request: Request) {
+async function readCredentials(request: Request) {
   const type = request.headers.get("content-type") ?? "";
   if (type.includes("application/json")) {
     try {
       const body: unknown = await request.json();
-      if (!body || typeof body !== "object" || !("password" in body)) {
-        return "";
+      if (!body || typeof body !== "object") {
+        return { email: "", password: "" };
       }
-      return String(body.password ?? "");
+      const email =
+        "email" in body ? String(body.email ?? "").trim() : "";
+      const password =
+        "password" in body ? String(body.password ?? "") : "";
+      return { email, password };
     } catch {
-      return "";
+      return { email: "", password: "" };
     }
   }
   const form = await request.formData();
-  return String(form.get("password") ?? "");
+  return {
+    email: String(form.get("email") ?? "").trim(),
+    password: String(form.get("password") ?? ""),
+  };
 }
 
 function isFormPost(request: Request) {
@@ -29,7 +37,7 @@ function isFormPost(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const password = await readPassword(request);
+  const { email, password } = await readCredentials(request);
   const form = isFormPost(request);
 
   if (!password) {
@@ -39,7 +47,22 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "invalid" }, { status: 400 });
   }
 
-  if (!adminPasswordsMatch(password)) {
+  let token = "";
+  if (email) {
+    const staff = await authenticateStaff(email, password);
+    if (staff) {
+      token = createAdminSessionToken({
+        role: staff.role,
+        staffId: staff.id,
+        name: staff.name,
+      });
+    }
+  }
+  if (!token && adminPasswordsMatch(password)) {
+    token = createAdminSessionToken();
+  }
+
+  if (!token) {
     if (form) {
       return NextResponse.redirect(new URL("/admin/login?error=1", request.url), 303);
     }
@@ -51,7 +74,7 @@ export async function POST(request: Request) {
     : NextResponse.json({ ok: true });
   response.cookies.set(
     ADMIN_SESSION_COOKIE,
-    createAdminSessionToken(),
+    token,
     adminSessionCookieOptions(),
   );
   return response;

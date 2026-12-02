@@ -3,11 +3,15 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AdminCamerasView } from "@/components/admin-cameras-view";
+import { CallSheet } from "@/components/call-sheet";
+import { CircuitOps } from "@/components/circuit-ops";
 import { LocaleLoading } from "@/components/locale-provider";
 import { getAdminSession } from "@/lib/admin-auth";
+import { listCallContacts } from "@/lib/call-contacts";
 import { listSiteCameras } from "@/lib/cameras";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getRequestLocale } from "@/lib/i18n/locale";
+import { listAccessGrants, listIncidents } from "@/lib/incidents";
 import { getLeadById } from "@/lib/leads";
 
 export const metadata: Metadata = {
@@ -36,7 +40,12 @@ async function CamerasContent({
   const lead = await getLeadById(leadId);
   if (!lead) notFound();
 
-  const cameras = await listSiteCameras(leadId);
+  const [cameras, contacts, incidents, grants] = await Promise.all([
+    listSiteCameras(leadId),
+    listCallContacts(leadId),
+    listIncidents(leadId),
+    listAccessGrants(leadId),
+  ]);
   const t = getDictionary(await getRequestLocale());
 
   return (
@@ -50,14 +59,18 @@ async function CamerasContent({
             {lead.name}
           </h1>
         </div>
-        <a
-          href={`/admin/clientes/${lead.id}`}
-          className="inline-flex h-10 w-fit items-center rounded-sm border border-border bg-surface px-4 text-xs font-semibold tracking-wide text-foreground uppercase hover:border-accent"
-        >
-          {t.admin.file.toFile}
-        </a>
+        <div className="flex flex-wrap items-center gap-2">
+          <CallSheet contacts={contacts} variant="dark" />
+          <a
+            href={`/admin/clientes/${lead.id}`}
+            className="inline-flex h-10 w-fit items-center rounded-sm border border-border bg-surface px-4 text-xs font-semibold tracking-wide text-foreground uppercase hover:border-accent"
+          >
+            {t.admin.file.toFile}
+          </a>
+        </div>
       </div>
       <AdminCamerasView cameras={cameras} leadId={lead.id} />
+      <CircuitOps leadId={lead.id} incidents={incidents} grants={grants} />
     </div>
   );
 }

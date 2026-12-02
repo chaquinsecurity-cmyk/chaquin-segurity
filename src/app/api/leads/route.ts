@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import { isLeadStatus } from "@/lib/lead-status";
-import { getAdminSession } from "@/lib/admin-auth";
+import { canManageOps, getAdminSession } from "@/lib/admin-auth";
 import { sendClosedClientForm } from "@/lib/onboarding";
 import {
   deleteLead,
@@ -28,7 +28,8 @@ export async function GET() {
 }
 
 export async function PATCH(request: Request) {
-  if (!(await requireAdmin())) {
+  const session = await requireAdmin();
+  if (!canManageOps(session)) {
     return Response.json({ error: "unauthorized" }, { status: 401 });
   }
 
@@ -77,7 +78,8 @@ export async function PATCH(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  if (!(await requireAdmin())) {
+  const session = await requireAdmin();
+  if (!canManageOps(session)) {
     return Response.json({ error: "unauthorized" }, { status: 401 });
   }
 

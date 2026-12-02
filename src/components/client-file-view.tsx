@@ -221,8 +221,14 @@ export function ClientFileView({ file, t, locale }: ClientFileViewProps) {
                   </p>
                 </div>
                 <p className="text-sm text-zinc-500">
-                  {[person.phone, person.email].filter(Boolean).join(" · ") ||
-                    "—"}
+                  {person.phone ? (
+                    <a href={`tel:${person.phone}`} className="hover:text-zinc-900">
+                      {person.phone}
+                    </a>
+                  ) : (
+                    "—"
+                  )}
+                  {person.email ? ` · ${person.email}` : ""}
                 </p>
               </li>
             ))}

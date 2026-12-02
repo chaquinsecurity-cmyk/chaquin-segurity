@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { LeadsBoard } from "@/components/leads-board";
-import { getAdminSession } from "@/lib/admin-auth";
+import { canManageOps, getAdminSession } from "@/lib/admin-auth";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getRequestLocale } from "@/lib/i18n/locale";
 import { listLeads, toLeadListItem } from "@/lib/leads";
@@ -15,10 +15,16 @@ export const metadata: Metadata = {
 
 async function AdminContent() {
   await connection();
-  if (!(await getAdminSession())) redirect("/admin/login");
+  const session = await getAdminSession();
+  if (!session) redirect("/admin/login");
 
   const leads = await listLeads();
-  return <LeadsBoard leads={leads.map(toLeadListItem)} />;
+  return (
+    <LeadsBoard
+      leads={leads.map(toLeadListItem)}
+      canManage={canManageOps(session)}
+    />
+  );
 }
 
 async function AdminHeading() {

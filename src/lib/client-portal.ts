@@ -10,6 +10,7 @@ export type ClientAccount = {
   id: number;
   name: string;
   email: string;
+  lead_id?: number | null;
 };
 
 export type ClientCamera = CameraFeedItem & {
@@ -85,6 +86,9 @@ async function ensureClientPortalTables() {
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
   `);
+  await db.query(
+    `ALTER TABLE clients ADD COLUMN IF NOT EXISTS lead_id INTEGER REFERENCES leads(id) ON DELETE SET NULL`,
+  );
   await db.query(`
     CREATE TABLE IF NOT EXISTS client_cameras (
       id SERIAL PRIMARY KEY,
@@ -241,7 +245,7 @@ export async function getClientBySessionToken(token: string) {
   await ensureClientPortal();
   const db = await getDb();
   const result = await db.query<ClientAccount>(
-    `SELECT c.id, c.name, c.email
+    `SELECT c.id, c.name, c.email, c.lead_id
      FROM client_sessions s
      INNER JOIN clients c ON c.id = s.client_id
      WHERE s.token = $1 AND s.expires_at > NOW()
@@ -257,9 +261,109 @@ export async function deleteClientSession(token: string) {
   await db.query(`DELETE FROM client_sessions WHERE token = $1`, [token]);
 }
 
+export async function listPortalUsers() {
+  await ensureClientPortal();
+  const db = await getDb();
+  const result = await db.query<ClientAccount>(
+    `SELECT id, name, email, lead_id FROM clients ORDER BY name ASC`,
+  );
+  return result.rows;
+}
+
+export async function createPortalUser(input: {
+  name: string;
+  email: string;
+  password: string;
+  leadId: number;
+}): Promise<ClientAccount | { error: "email" | "invalid" | "lead" }> {
+  const name = input.name.trim();
+  const email = input.email.trim().toLowerCase();
+  if (name.length < 2 || !email.includes("@") || input.password.length < 6) {
+    return { error: "invalid" };
+  }
+  await ensureClientPortal();
+  const db = await getDb();
+  const lead = await db.query<{ id: number }>(
+    `SELECT id FROM leads WHERE id = $1`,
+    [input.leadId],
+  );
+  if (!lead.rows[0]) return { error: "lead" };
+
+  try {
+    const created = await db.query<ClientAccount>(
+      `INSERT INTO clients (name, email, password_demo, lead_id)
+       VALUES ($1, $2, $3, $4)
+       RETURNING id, name, email, lead_id`,
+      [name, email, hashDemoPassword(input.password), input.leadId],
+    );
+    const client = created.rows[0];
+    if (!client) return { error: "invalid" };
+
+    const cameras = await db.query<{
+      name: string;
+      kind: CameraKind;
+      stream_url: string | null;
+      sort_order: number;
+    }>(
+      `SELECT name, kind, stream_url, sort_order
+       FROM site_cameras
+       WHERE lead_id = $1
+       ORDER BY sort_order ASC, id ASC`,
+      [input.leadId],
+    );
+    for (const camera of cameras.rows) {
+      await db.query(
+        `INSERT INTO client_cameras (client_id, name, kind, live_url, sort_order)
+         VALUES ($1, $2, $3, $4, $5)`,
+        [
+          client.id,
+          camera.name,
+          camera.kind,
+          camera.stream_url || "",
+          camera.sort_order,
+        ],
+      );
+    }
+    return client;
+  } catch {
+    return { error: "email" };
+  }
+}
+
 export async function listClientCameras(clientId: number): Promise<ClientCamera[]> {
   await ensureClientPortal();
   const db = await getDb();
+  const account = await db.query<{ lead_id: number | null }>(
+    `SELECT lead_id FROM clients WHERE id = $1`,
+    [clientId],
+  );
+  const leadId = account.rows[0]?.lead_id;
+  if (leadId) {
+    const site = await db.query<{
+      id: number;
+      name: string;
+      kind: CameraKind;
+      stream_url: string | null;
+      sort_order: number;
+    }>(
+      `SELECT id, name, kind, stream_url, sort_order
+       FROM site_cameras
+       WHERE lead_id = $1
+       ORDER BY sort_order ASC, id ASC`,
+      [leadId],
+    );
+    if (site.rows.length > 0) {
+      return site.rows.map((row) => ({
+        id: row.id,
+        client_id: clientId,
+        name: row.name,
+        kind: row.kind,
+        live_url: row.stream_url,
+        stream_url: row.stream_url,
+        sort_order: row.sort_order,
+      }));
+    }
+  }
   const result = await db.query<ClientCamera>(
     `SELECT id, client_id, name, kind, live_url, sort_order
      FROM client_cameras

@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { getAdminSession } from "@/lib/admin-auth";
+import { canManageOps, getAdminSession } from "@/lib/admin-auth";
 import { isCameraKind } from "@/lib/camera-types";
 import { createSiteCamera, deleteSiteCamera } from "@/lib/cameras";
 import { getLeadById } from "@/lib/leads";
@@ -10,7 +10,7 @@ async function requireAdmin() {
 }
 
 export async function POST(request: Request) {
-  if (!(await requireAdmin())) {
+  if (!canManageOps(await requireAdmin())) {
     return Response.json({ error: "unauthorized" }, { status: 401 });
   }
 
@@ -73,7 +73,7 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  if (!(await requireAdmin())) {
+  if (!canManageOps(await requireAdmin())) {
     return Response.json({ error: "unauthorized" }, { status: 401 });
   }
 

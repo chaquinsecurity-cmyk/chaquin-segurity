@@ -292,6 +292,33 @@ export async function addClientPayment(input: {
   };
 }
 
+export type PaymentOverview = ClientPayment & {
+  lead_id: number;
+  client_name: string;
+  plan: string | null;
+};
+
+export async function listPaymentOverview(): Promise<PaymentOverview[]> {
+  await ensureClientFileTables();
+  const db = await getDb();
+  const result = await db.query<PaymentOverview>(
+    `SELECT p.id, p.lead_id, p.due_on, p.paid_on, p.amount, p.status, p.method,
+            l.name AS client_name, pr.plan
+     FROM client_payments p
+     INNER JOIN leads l ON l.id = p.lead_id
+     LEFT JOIN client_profiles pr ON pr.lead_id = l.id
+     ORDER BY
+       CASE p.status WHEN 'vencido' THEN 0 WHEN 'pendiente' THEN 1 ELSE 2 END,
+       p.due_on ASC`,
+  );
+  return result.rows.map((item) => ({
+    ...item,
+    due_on: isoDate(item.due_on) ?? String(item.due_on),
+    paid_on: isoDate(item.paid_on),
+    amount: Number(item.amount),
+  }));
+}
+
 export async function markPaymentPaid(
   paymentId: number,
 ): Promise<ClientPayment | null> {

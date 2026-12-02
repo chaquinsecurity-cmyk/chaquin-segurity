@@ -42,13 +42,17 @@ function TrashIcon() {
 
 type LeadsBoardProps = {
   leads: LeadListItem[];
+  canManage?: boolean;
 };
 
 const thClass =
   "px-3 py-3 text-left text-xs font-medium text-zinc-400 uppercase whitespace-nowrap";
 const tdClass = "px-3 py-4 align-middle text-sm text-zinc-600 whitespace-nowrap";
 
-export function LeadsBoard({ leads: initialLeads }: LeadsBoardProps) {
+export function LeadsBoard({
+  leads: initialLeads,
+  canManage = true,
+}: LeadsBoardProps) {
   const { locale, t } = useI18n();
   const [leads, setLeads] = useState(initialLeads);
   const [pendingId, setPendingId] = useState<number | null>(null);
@@ -178,7 +182,8 @@ export function LeadsBoard({ leads: initialLeads }: LeadsBoardProps) {
               >
                 {lead.name}
               </Link>
-              {confirmingId === lead.id ? (
+              {canManage ? (
+                confirmingId === lead.id ? (
                 <div className="flex shrink-0 items-center gap-3">
                   <button
                     type="button"
@@ -207,7 +212,8 @@ export function LeadsBoard({ leads: initialLeads }: LeadsBoardProps) {
                 >
                   <TrashIcon />
                 </button>
-              )}
+              )
+              ) : null}
             </div>
             <a className="text-sm text-zinc-600" href={`tel:${lead.phone}`}>
               {lead.phone}
@@ -227,7 +233,7 @@ export function LeadsBoard({ leads: initialLeads }: LeadsBoardProps) {
                   ? lead.status
                   : "nuevo"
               }
-              disabled={pendingId === lead.id}
+              disabled={pendingId === lead.id || !canManage}
               onChange={(event) =>
                 onStatusChange(lead.id, event.target.value as LeadStatus)
               }
@@ -300,7 +306,7 @@ export function LeadsBoard({ leads: initialLeads }: LeadsBoardProps) {
                         ? lead.status
                         : "nuevo"
                     }
-                    disabled={pendingId === lead.id}
+                    disabled={pendingId === lead.id || !canManage}
                     onChange={(event) =>
                       onStatusChange(lead.id, event.target.value as LeadStatus)
                     }
@@ -322,7 +328,8 @@ export function LeadsBoard({ leads: initialLeads }: LeadsBoardProps) {
                   </Link>
                 </td>
                 <td className={`${tdClass} text-right`}>
-                  {confirmingId === lead.id ? (
+                  {canManage ? (
+                    confirmingId === lead.id ? (
                     <div className="inline-flex items-center justify-end gap-2">
                       <button
                         type="button"
@@ -353,7 +360,8 @@ export function LeadsBoard({ leads: initialLeads }: LeadsBoardProps) {
                     >
                       <TrashIcon />
                     </button>
-                  )}
+                  )
+                  ) : null}
                 </td>
               </tr>
             ))}
