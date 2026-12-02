@@ -45,7 +45,7 @@ export default function ClientFilePage({
 }: PageProps<"/admin/clientes/[id]">) {
   return (
     <main className="flex flex-1 flex-col bg-white text-zinc-900">
-      <div className="flex w-full flex-col px-6 py-10 sm:px-10 sm:py-12">
+      <div className="flex w-full flex-col px-4 py-8 sm:px-10 sm:py-12">
         <Suspense fallback={<p className="text-sm text-zinc-400">…</p>}>
           <FileContent params={params} />
         </Suspense>

@@ -23,7 +23,7 @@ async function PanelContent() {
 
   return (
     <ClientChrome action={<LogoutForm action="/api/client/logout" />}>
-      <main className="flex h-[calc(100dvh-4.25rem)] min-h-0 w-full flex-1 flex-col gap-3 overflow-hidden px-4 py-4 sm:px-6">
+      <main className="flex min-h-0 w-full flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom,0px))] sm:h-[calc(100dvh-4.25rem-env(safe-area-inset-top,0px))] sm:overflow-hidden sm:px-6">
         <ClientPanel
           clientName={session.name}
           cameras={cameras}

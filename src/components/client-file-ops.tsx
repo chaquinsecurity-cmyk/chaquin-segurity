@@ -18,7 +18,7 @@ type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
 const selectClass =
   "cursor-pointer border-0 bg-transparent p-0 text-sm text-zinc-800 outline-none";
 const inputClass =
-  "w-full border-b border-zinc-200 bg-transparent py-2 text-sm text-zinc-800 outline-none placeholder:text-zinc-400";
+  "w-full min-h-11 border-b border-zinc-200 bg-transparent py-2 text-base text-zinc-800 outline-none placeholder:text-zinc-400";
 const buttonClass =
   "text-sm text-zinc-800 underline-offset-4 hover:underline disabled:opacity-50";
 

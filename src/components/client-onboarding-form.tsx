@@ -386,18 +386,18 @@ export function ClientOnboardingForm({
       ) : null}
 
       <div className="flex flex-col gap-4">
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <button
             type="submit"
             disabled={status === "loading" || !plan}
-            className="inline-flex h-12 w-fit items-center rounded-sm bg-zinc-900 px-5 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-60"
+            className="inline-flex h-12 w-full items-center justify-center rounded-sm bg-zinc-900 px-5 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-60 sm:w-fit"
           >
             {status === "loading" ? copy.hiring : copy.hire}
           </button>
           <button
             type="button"
             onClick={() => setShowPay((open) => !open)}
-            className="inline-flex h-12 w-fit items-center rounded-sm border border-zinc-900 px-5 text-sm font-medium text-zinc-900 hover:bg-zinc-50"
+            className="inline-flex h-12 w-full items-center justify-center rounded-sm border border-zinc-900 px-5 text-sm font-medium text-zinc-900 hover:bg-zinc-50 sm:w-fit"
           >
             {copy.pay}
           </button>
@@ -418,7 +418,7 @@ export function ClientOnboardingForm({
                     key={method}
                     type="button"
                     onClick={() => openGateway(method)}
-                    className={`inline-flex items-center gap-2 rounded-sm border px-3 py-2 text-sm ${
+                    className={`inline-flex min-h-12 items-center gap-2 rounded-sm border px-3 py-2 text-sm ${
                       selected
                         ? "border-zinc-900 bg-zinc-50"
                         : "border-zinc-200 hover:border-zinc-400"

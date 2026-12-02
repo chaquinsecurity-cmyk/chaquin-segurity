@@ -63,7 +63,7 @@ export function LanguageSwitcher({ current, label }: LanguageSwitcherProps) {
             aria-label={labels[locale]}
             aria-current={active ? "true" : undefined}
             title={labels[locale]}
-            className={`inline-flex size-7 items-center justify-center overflow-hidden rounded-sm ring-1 transition-shadow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:size-8 ${
+            className={`inline-flex size-9 items-center justify-center overflow-hidden rounded-sm ring-1 transition-shadow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:size-8 ${
               active
                 ? "ring-2 ring-accent ring-offset-1 ring-offset-background"
                 : "ring-border hover:ring-muted"

@@ -19,9 +19,9 @@ export async function AdminChrome({ children, action }: AdminChromeProps) {
   return (
     <LocaleProvider locale={locale} t={t}>
       <DocumentLang lang={locale} />
-      <div className="admin-light flex min-h-full flex-1 flex-col bg-white text-zinc-900">
-        <header className="border-b border-zinc-200 bg-white">
-          <div className="flex h-16 w-full items-center justify-between gap-3 px-6 sm:h-[4.25rem] sm:px-10">
+      <div className="admin-light flex min-h-dvh flex-1 flex-col bg-white text-zinc-900">
+        <header className="sticky top-0 z-40 border-b border-zinc-200 bg-white pt-[env(safe-area-inset-top,0px)]">
+          <div className="flex h-16 w-full items-center justify-between gap-2 px-4 sm:h-[4.25rem] sm:gap-3 sm:px-10">
             <a
               href={`/${locale}`}
               className="rounded-sm text-zinc-900 outline-offset-4 focus-visible:outline-2 focus-visible:outline-accent"

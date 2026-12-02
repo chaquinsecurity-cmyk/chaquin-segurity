@@ -3,10 +3,10 @@
 import { useI18n } from "@/components/locale-provider";
 
 const buttonClass =
-  "inline-flex h-9 items-center rounded-sm border border-border bg-surface px-3 text-xs font-semibold tracking-wide text-foreground uppercase hover:border-accent";
+  "inline-flex h-11 items-center rounded-sm border border-border bg-surface px-3 text-xs font-semibold tracking-wide text-foreground uppercase hover:border-accent sm:h-9";
 
 const ghostClass =
-  "inline-flex h-9 items-center px-2 text-xs font-medium tracking-wide text-zinc-500 uppercase transition-colors hover:text-zinc-900";
+  "inline-flex h-11 items-center px-2 text-xs font-medium tracking-wide text-zinc-500 uppercase transition-colors hover:text-zinc-900 sm:h-9";
 
 export function LogoutForm({
   action,

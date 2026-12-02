@@ -39,7 +39,7 @@ async function LoginContent() {
 
 export default function AdminLoginPage() {
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center bg-white px-5 py-12 text-zinc-900 sm:px-8">
+    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center bg-white px-4 py-12 text-zinc-900 sm:px-8">
       <Suspense
         fallback={<LocaleLoading />}
       >

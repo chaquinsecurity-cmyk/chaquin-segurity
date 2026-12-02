@@ -10,7 +10,7 @@ export function Services({ t }: ServicesProps) {
       id="servicios"
       className="scroll-mt-24 border-t border-border bg-surface"
     >
-      <div className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 sm:py-24">
+      <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-8 sm:py-24">
         <p className="text-xs font-medium tracking-[0.38em] text-accent uppercase">
           {t.services.eyebrow}
         </p>

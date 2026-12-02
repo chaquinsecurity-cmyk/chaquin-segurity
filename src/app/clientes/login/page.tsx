@@ -41,7 +41,7 @@ export default function ClientLoginPage() {
   return (
     <Suspense fallback={null}>
       <ClientChrome action={<BackHomeButton />}>
-        <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-5 py-12 sm:px-8">
+        <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-4 py-12 sm:px-8">
           <Suspense fallback={<LocaleLoading />}>
             <LoginContent />
           </Suspense>

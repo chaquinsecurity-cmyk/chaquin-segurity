@@ -49,7 +49,12 @@ export function ClientLoginForm() {
         {t.client.demoAccess}
       </p>
 
-      <form className="flex flex-col gap-5" onSubmit={onSubmit}>
+      <form
+        className="flex flex-col gap-5"
+        method="post"
+        action="/api/client/login"
+        onSubmit={onSubmit}
+      >
         <label className="flex flex-col gap-2 text-sm text-muted">
           {t.client.email}
           <input
@@ -77,7 +82,7 @@ export function ClientLoginForm() {
           type="submit"
           disabled={status === "loading" || status === "success"}
           aria-busy={status === "loading"}
-          className="inline-flex h-12 items-center justify-center rounded-sm bg-accent px-5 text-sm font-medium text-background transition-colors hover:bg-accent-strong disabled:opacity-60"
+          className="inline-flex h-12 w-full items-center justify-center rounded-sm bg-accent px-5 text-sm font-medium text-background transition-colors hover:bg-accent-strong disabled:opacity-60"
         >
           {status === "loading"
             ? t.client.entering

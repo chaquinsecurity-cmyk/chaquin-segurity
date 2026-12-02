@@ -79,7 +79,7 @@ export function ClientFileView({ file, t, locale }: ClientFileViewProps) {
           <p className="text-xs font-medium tracking-[0.28em] text-zinc-400 uppercase">
             {copy.eyebrow}
           </p>
-          <h1 className="mt-2 font-display text-3xl font-medium tracking-tight text-zinc-900 sm:text-4xl">
+          <h1 className="mt-2 font-display text-2xl font-medium tracking-tight break-words text-zinc-900 sm:text-4xl">
             {lead.name}
           </h1>
           {formSubmitted ? (

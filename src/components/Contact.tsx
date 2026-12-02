@@ -49,7 +49,7 @@ export function Contact({ t }: ContactProps) {
 
   return (
     <section id="contacto" className="scroll-mt-24 border-t border-border">
-      <div className="mx-auto grid w-full max-w-6xl gap-12 px-5 py-20 sm:px-8 sm:py-24 lg:grid-cols-[1.1fr_0.9fr] lg:gap-20">
+      <div className="mx-auto grid w-full max-w-6xl gap-12 px-4 py-16 sm:px-8 sm:py-24 lg:grid-cols-[1.1fr_0.9fr] lg:gap-20">
         <div>
           <p className="text-xs font-medium tracking-[0.38em] text-accent uppercase">
             {t.contact.eyebrow}
@@ -143,7 +143,7 @@ export function Contact({ t }: ContactProps) {
             <button
               type="submit"
               disabled={status === "loading"}
-              className="mt-2 inline-flex h-12 w-fit items-center justify-center rounded-sm bg-accent px-7 text-sm font-semibold tracking-wide text-background uppercase transition-colors hover:bg-accent-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-wait disabled:opacity-70"
+              className="mt-2 inline-flex h-12 w-full items-center justify-center rounded-sm bg-accent px-7 text-sm font-semibold tracking-wide text-background uppercase transition-colors hover:bg-accent-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-wait disabled:opacity-70 sm:w-fit"
             >
               {status === "loading" ? t.contact.submitting : t.contact.cta}
             </button>

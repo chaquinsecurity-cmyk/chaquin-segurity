@@ -72,7 +72,7 @@ export function PaymentGateway({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="flex max-h-[94vh] w-full max-w-md flex-col overflow-y-auto shadow-2xl sm:rounded-sm"
+        className="flex max-h-[min(94dvh,100%)] w-full max-w-md flex-col overflow-y-auto pb-[env(safe-area-inset-bottom,0px)] shadow-2xl sm:rounded-sm"
         style={{ background: theme.background, color: theme.text }}
         onClick={(event) => event.stopPropagation()}
       >

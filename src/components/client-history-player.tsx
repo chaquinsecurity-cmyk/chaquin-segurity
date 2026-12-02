@@ -358,7 +358,7 @@ export function ClientHistoryPlayer({
       <button
         type="button"
         onClick={onPlay}
-        className="inline-flex h-12 w-fit items-center rounded-sm bg-accent px-5 text-sm font-medium text-background hover:bg-accent-strong"
+        className="inline-flex h-12 w-full items-center justify-center rounded-sm bg-accent px-5 text-sm font-medium text-background hover:bg-accent-strong sm:w-fit"
       >
         {t.history.play}
       </button>

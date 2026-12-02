@@ -14,7 +14,7 @@ type GroupSize = (typeof GROUP_SIZES)[number];
 type ViewMode = { type: "group"; size: GroupSize } | { type: "focus" };
 
 function useWideLayout() {
-  const [wide, setWide] = useState(true);
+  const [wide, setWide] = useState(false);
 
   useEffect(() => {
     const media = window.matchMedia("(min-width: 768px)");
@@ -108,9 +108,11 @@ export function CameraWall({ cameras, liveLabel }: CameraWallProps) {
   const wide = useWideLayout();
   const menuRef = useRef<HTMLDivElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [mode, setMode] = useState<ViewMode>({ type: "group", size: 4 });
+  const [mode, setMode] = useState<ViewMode>({ type: "group", size: 2 });
   const [page, setPage] = useState(0);
   const [focusedIndex, setFocusedIndex] = useState(0);
+  const swipe = useRef({ x: 0, active: false, moved: false });
+  const userChose = useRef(false);
 
   const pageSize = mode.type === "focus" ? 1 : mode.size;
   const pageCount = Math.max(1, Math.ceil(feeds.length / pageSize));
@@ -151,6 +153,7 @@ export function CameraWall({ cameras, liveLabel }: CameraWallProps) {
   }, [feeds.length, mode.type, pageCount]);
 
   function selectGroup(size: GroupSize) {
+    userChose.current = true;
     const index = mode.type === "focus" ? safeFocus : safePage * mode.size;
     setMode({ type: "group", size });
     setPage(Math.floor(index / size));
@@ -158,19 +161,25 @@ export function CameraWall({ cameras, liveLabel }: CameraWallProps) {
   }
 
   function selectFocus(index = currentIndex) {
+    userChose.current = true;
     setFocusedIndex(Math.min(Math.max(0, index), Math.max(0, feeds.length - 1)));
     setMode({ type: "focus" });
     setMenuOpen(false);
   }
 
   useEffect(() => {
-    function onPointerDown(event: MouseEvent) {
+    if (userChose.current) return;
+    setMode({ type: "group", size: wide ? 4 : 2 });
+  }, [wide]);
+
+  useEffect(() => {
+    function onPointerDown(event: PointerEvent) {
       if (!menuRef.current?.contains(event.target as Node)) {
         setMenuOpen(false);
       }
     }
-    document.addEventListener("mousedown", onPointerDown);
-    return () => document.removeEventListener("mousedown", onPointerDown);
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
   }, []);
 
   useEffect(() => {
@@ -230,7 +239,7 @@ export function CameraWall({ cameras, liveLabel }: CameraWallProps) {
           aria-haspopup="menu"
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen((open) => !open)}
-          className="inline-flex h-10 items-center gap-2 rounded-sm border border-border bg-surface px-3 text-xs font-semibold tracking-wide text-foreground uppercase hover:border-accent"
+          className="inline-flex h-11 items-center gap-2 rounded-sm border border-border bg-surface px-3 text-xs font-semibold tracking-wide text-foreground uppercase hover:border-accent sm:h-10"
         >
           <HamburgerIcon open={menuOpen} />
           {groupLabel}
@@ -239,7 +248,7 @@ export function CameraWall({ cameras, liveLabel }: CameraWallProps) {
           <div
             role="menu"
             aria-label={t.cameras.groupsLabel}
-            className="absolute left-0 top-full z-30 mt-1 min-w-52 overflow-hidden rounded-sm border border-border bg-background shadow-[0_12px_40px_rgba(0,0,0,0.35)]"
+            className="absolute left-0 top-full z-30 mt-1 max-h-[min(24rem,70dvh)] min-w-52 overflow-y-auto rounded-sm border border-border bg-background shadow-[0_12px_40px_rgba(0,0,0,0.35)]"
           >
             <p className="px-3 pt-3 pb-1 text-[0.65rem] font-medium tracking-[0.28em] text-muted uppercase">
               {t.cameras.groupsOf}
@@ -252,7 +261,7 @@ export function CameraWall({ cameras, liveLabel }: CameraWallProps) {
                   type="button"
                   role="menuitem"
                   onClick={() => selectGroup(size)}
-                  className={`flex w-full items-center justify-between px-3 py-2.5 text-left text-sm ${
+                  className={`flex min-h-11 w-full items-center justify-between px-3 py-2.5 text-left text-sm ${
                     active
                       ? "bg-accent text-background"
                       : "text-foreground hover:bg-surface"
@@ -272,7 +281,7 @@ export function CameraWall({ cameras, liveLabel }: CameraWallProps) {
                 type="button"
                 role="menuitem"
                 onClick={() => selectFocus()}
-                className={`flex w-full items-center justify-between px-3 py-2.5 text-left text-sm ${
+                className={`flex min-h-11 w-full items-center justify-between px-3 py-2.5 text-left text-sm ${
                   mode.type === "focus"
                     ? "bg-accent text-background"
                     : "text-foreground hover:bg-surface"
@@ -291,15 +300,36 @@ export function CameraWall({ cameras, liveLabel }: CameraWallProps) {
       </div>
 
       {feeds.length === 0 ? (
-        <p className="flex min-h-0 flex-1 items-center justify-center rounded-sm border border-border bg-[#07150f] text-sm text-muted">
+        <p className="flex min-h-[22rem] flex-1 items-center justify-center rounded-sm border border-border bg-[#07150f] text-sm text-muted sm:min-h-0">
           {t.cameras.empty}
         </p>
       ) : (
       <div
-        className="grid min-h-0 flex-1 gap-1"
+        className="grid min-h-[22rem] flex-1 touch-pan-y gap-1 sm:min-h-0"
         style={{
           gridTemplateColumns: `repeat(${layout.cols}, minmax(0, 1fr))`,
           gridTemplateRows: `repeat(${layout.rows}, minmax(0, 1fr))`,
+        }}
+        onPointerDown={(event) => {
+          swipe.current = { x: event.clientX, active: true, moved: false };
+        }}
+        onPointerMove={(event) => {
+          if (!swipe.current.active) return;
+          if (Math.abs(event.clientX - swipe.current.x) > 12) {
+            swipe.current.moved = true;
+          }
+        }}
+        onPointerUp={(event) => {
+          if (!swipe.current.active) return;
+          const dx = event.clientX - swipe.current.x;
+          const moved = swipe.current.moved;
+          swipe.current.active = false;
+          if (!moved || Math.abs(dx) < 56 || !canCycle) return;
+          if (dx < 0) goNext();
+          else goPrev();
+        }}
+        onPointerCancel={() => {
+          swipe.current.active = false;
         }}
       >
         {visible.map((camera, index) => {
@@ -309,7 +339,10 @@ export function CameraWall({ cameras, liveLabel }: CameraWallProps) {
             <button
               key={camera.id}
               type="button"
-              onClick={() => selectFocus(absoluteIndex)}
+              onClick={() => {
+                if (swipe.current.moved) return;
+                selectFocus(absoluteIndex);
+              }}
               className="flex h-full min-h-0 min-w-0 w-full text-left outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <CameraFeed camera={camera} liveLabel={liveLabel} />
@@ -335,7 +368,7 @@ export function CameraWall({ cameras, liveLabel }: CameraWallProps) {
             aria-label={
               mode.type === "focus" ? t.cameras.prevCamera : t.cameras.prevGroup
             }
-            className="inline-flex size-10 items-center justify-center rounded-sm border border-border bg-surface text-muted hover:border-accent hover:text-accent"
+            className="inline-flex size-12 items-center justify-center rounded-sm border border-border bg-surface text-muted hover:border-accent hover:text-accent sm:size-10"
           >
             <ChevronUp />
           </button>

@@ -36,16 +36,16 @@ export default async function ClientFichaPage({
   return (
     <LocaleProvider locale={locale} t={t}>
       <DocumentLang lang={locale} />
-      <div className="flex min-h-full flex-1 flex-col bg-white text-zinc-900">
-        <header className="border-b border-zinc-200 bg-white">
-          <div className="flex h-16 w-full items-center justify-between gap-3 px-6 sm:px-10">
+      <div className="flex min-h-dvh flex-1 flex-col bg-white text-zinc-900">
+        <header className="sticky top-0 z-40 border-b border-zinc-200 bg-white pt-[env(safe-area-inset-top,0px)]">
+          <div className="flex h-16 w-full items-center justify-between gap-3 px-4 sm:px-10">
             <a href={`/${locale}`}>
               <Logo mark={false} />
             </a>
             <LanguageSwitcher current={locale} label={t.nav.languages} />
           </div>
         </header>
-        <main className="flex flex-1 flex-col px-6 py-10 sm:px-10 sm:py-12">
+        <main className="flex flex-1 flex-col px-4 py-8 pb-[max(2.5rem,env(safe-area-inset-bottom,0px))] sm:px-10 sm:py-12">
           <ClientOnboardingForm
             token={token}
             leadName={record.lead.name}

@@ -19,9 +19,9 @@ export async function ClientChrome({ children, action }: ClientChromeProps) {
   return (
     <LocaleProvider locale={locale} t={t}>
       <DocumentLang lang={locale} />
-      <div className="flex min-h-full flex-1 flex-col">
-        <header className="border-b border-border/70 bg-background/75 backdrop-blur-md">
-          <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-5 sm:h-[4.25rem] sm:px-8">
+      <div className="flex min-h-dvh flex-1 flex-col">
+        <header className="sticky top-0 z-40 border-b border-border/70 bg-background/75 pt-[env(safe-area-inset-top,0px)] backdrop-blur-md">
+          <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-2 px-4 sm:h-[4.25rem] sm:gap-3 sm:px-8">
             <a
               href={`/${locale}`}
               className="rounded-sm outline-offset-4 focus-visible:outline-2 focus-visible:outline-accent"

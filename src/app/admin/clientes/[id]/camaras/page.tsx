@@ -66,7 +66,7 @@ export default function CamerasPage({
   params,
 }: PageProps<"/admin/clientes/[id]/camaras">) {
   return (
-    <main className="flex h-[calc(100dvh-4.25rem)] min-h-0 w-full flex-1 flex-col gap-3 overflow-hidden bg-[#0c2318] px-4 py-4 text-[#eef6f0] sm:px-6">
+    <main className="flex min-h-0 w-full flex-1 flex-col gap-3 overflow-y-auto overscroll-contain bg-[#0c2318] px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom,0px))] text-[#eef6f0] sm:h-[calc(100dvh-4.25rem-env(safe-area-inset-top,0px))] sm:overflow-hidden sm:px-6">
       <Suspense
         fallback={<LocaleLoading />}
       >

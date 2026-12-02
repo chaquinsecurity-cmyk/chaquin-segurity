@@ -34,7 +34,7 @@ export function ClientPanel({ clientName, cameras, support }: ClientPanelProps) 
           <button
             type="button"
             onClick={() => setTab("live")}
-            className={`inline-flex h-10 items-center rounded-sm px-4 text-xs font-semibold tracking-wide uppercase ${
+            className={`inline-flex h-11 min-w-[7rem] flex-1 items-center justify-center rounded-sm px-4 text-xs font-semibold tracking-wide uppercase sm:h-10 sm:flex-none ${
               tab === "live"
                 ? "bg-accent text-background"
                 : "border border-border bg-surface text-muted hover:text-foreground"
@@ -45,7 +45,7 @@ export function ClientPanel({ clientName, cameras, support }: ClientPanelProps) 
           <button
             type="button"
             onClick={() => setTab("history")}
-            className={`inline-flex h-10 items-center rounded-sm px-4 text-xs font-semibold tracking-wide uppercase ${
+            className={`inline-flex h-11 min-w-[7rem] flex-1 items-center justify-center rounded-sm px-4 text-xs font-semibold tracking-wide uppercase sm:h-10 sm:flex-none ${
               tab === "history"
                 ? "bg-accent text-background"
                 : "border border-border bg-surface text-muted hover:text-foreground"

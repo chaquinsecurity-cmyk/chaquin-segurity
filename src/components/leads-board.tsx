@@ -168,7 +168,88 @@ export function LeadsBoard({ leads: initialLeads }: LeadsBoardProps) {
         </div>
       ) : null}
 
-      <div className="w-full overflow-x-auto">
+      <ul className="flex flex-col divide-y divide-zinc-200 md:hidden">
+        {leads.map((lead) => (
+          <li key={lead.id} className="flex flex-col gap-3 py-5">
+            <div className="flex items-start justify-between gap-3">
+              <Link
+                href={`/admin/clientes/${lead.id}`}
+                className="min-w-0 text-base font-medium text-zinc-900"
+              >
+                {lead.name}
+              </Link>
+              {confirmingId === lead.id ? (
+                <div className="flex shrink-0 items-center gap-3">
+                  <button
+                    type="button"
+                    disabled={pendingId === lead.id}
+                    onClick={() => onDelete(lead.id)}
+                    className="min-h-11 text-sm text-red-600"
+                  >
+                    {pendingId === lead.id ? t.common.deleting : t.common.confirm}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={pendingId === lead.id}
+                    onClick={() => setConfirmingId(null)}
+                    className="min-h-11 text-sm text-zinc-400"
+                  >
+                    {t.common.cancel}
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  disabled={pendingId === lead.id}
+                  onClick={() => setConfirmingId(lead.id)}
+                  aria-label={t.common.delete}
+                  className="inline-flex size-11 shrink-0 items-center justify-center text-zinc-400"
+                >
+                  <TrashIcon />
+                </button>
+              )}
+            </div>
+            <a className="text-sm text-zinc-600" href={`tel:${lead.phone}`}>
+              {lead.phone}
+            </a>
+            {lead.email ? (
+              <a className="break-all text-sm text-zinc-600" href={`mailto:${lead.email}`}>
+                {lead.email}
+              </a>
+            ) : null}
+            <p className="text-sm text-zinc-500">
+              {formatLeadDate(lead.created_at, locale)}
+            </p>
+            <select
+              aria-label={t.admin.statusOf.replace("{name}", lead.name)}
+              value={
+                LEAD_STATUSES.includes(lead.status as LeadStatus)
+                  ? lead.status
+                  : "nuevo"
+              }
+              disabled={pendingId === lead.id}
+              onChange={(event) =>
+                onStatusChange(lead.id, event.target.value as LeadStatus)
+              }
+              className="min-h-11 cursor-pointer rounded-sm border border-zinc-200 bg-white px-3 text-sm text-zinc-700 outline-none disabled:opacity-60"
+            >
+              {LEAD_STATUSES.map((status) => (
+                <option key={status} value={status}>
+                  {t.statuses[status]}
+                </option>
+              ))}
+            </select>
+            <Link
+              href={`/admin/clientes/${lead.id}/camaras`}
+              className="inline-flex min-h-11 items-center text-sm text-zinc-800 underline-offset-4"
+            >
+              {t.admin.viewCameras}
+            </Link>
+          </li>
+        ))}
+      </ul>
+
+      <div className="hidden w-full overflow-x-auto md:block">
         <table className="w-full border-collapse text-left">
           <thead>
             <tr className="border-b border-zinc-200">

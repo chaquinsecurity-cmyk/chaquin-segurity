@@ -115,7 +115,7 @@ export function AdminCamerasView({
           <button
             type="button"
             onClick={() => setTab("live")}
-            className={`inline-flex h-10 items-center rounded-sm px-4 text-xs font-semibold tracking-wide uppercase ${
+            className={`inline-flex h-11 items-center rounded-sm px-4 text-xs font-semibold tracking-wide uppercase sm:h-10 ${
               tab === "live"
                 ? "bg-accent text-background"
                 : "border border-border bg-surface text-muted hover:text-foreground"
@@ -126,7 +126,7 @@ export function AdminCamerasView({
           <button
             type="button"
             onClick={() => setTab("history")}
-            className={`inline-flex h-10 items-center rounded-sm px-4 text-xs font-semibold tracking-wide uppercase ${
+            className={`inline-flex h-11 items-center rounded-sm px-4 text-xs font-semibold tracking-wide uppercase sm:h-10 ${
               tab === "history"
                 ? "bg-accent text-background"
                 : "border border-border bg-surface text-muted hover:text-foreground"

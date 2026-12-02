@@ -12,6 +12,8 @@ const es = {
     homeAria: "CHAQUÍN SECURITY, ir al inicio",
     main: "Principal",
     languages: "Idioma",
+    menu: "Menú",
+    close: "Cerrar",
   },
   hero: {
     headline: "Presencia en la calle, control en la puerta",
@@ -393,6 +395,8 @@ const en: Dictionary = {
     homeAria: "CHAQUÍN SECURITY, go to home",
     main: "Main",
     languages: "Language",
+    menu: "Menu",
+    close: "Close",
   },
   hero: {
     headline: "Presence on the street, control at the door",
@@ -766,6 +770,8 @@ const pt: Dictionary = {
     homeAria: "CHAQUÍN SECURITY, ir ao início",
     main: "Principal",
     languages: "Idioma",
+    menu: "Menu",
+    close: "Fechar",
   },
   hero: {
     headline: "Presença na rua, controle na porta",

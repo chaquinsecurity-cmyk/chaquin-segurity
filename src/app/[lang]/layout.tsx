@@ -36,7 +36,7 @@ export default async function LangLayout({
       <DocumentLang lang={lang} />
       <a
         href="#contenido"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[100] focus:rounded-sm focus:bg-accent focus:px-3 focus:py-2 focus:text-background"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-[calc(1rem+env(safe-area-inset-top,0px))] focus:left-4 focus:z-[100] focus:rounded-sm focus:bg-accent focus:px-3 focus:py-2 focus:text-background"
       >
         {t.skipToContent}
       </a>
