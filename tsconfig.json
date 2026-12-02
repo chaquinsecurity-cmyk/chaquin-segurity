@@ -19,7 +19,8 @@
       }
     ],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "cursor/identity": ["./src/lib/identity/index.ts"]
     }
   },
   "include": [

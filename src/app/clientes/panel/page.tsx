@@ -1,0 +1,43 @@
+import { connection } from "next/server";
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import { ClientChrome } from "@/components/client-chrome";
+import { ClientPanel } from "@/components/client-panel";
+import { LogoutForm } from "@/components/session-actions";
+import { listClientCameras, toCameraFeed } from "@/lib/client-portal";
+import { getClientSession } from "@/lib/client-session";
+import { getClientSupport } from "@/lib/client-support";
+
+export const metadata: Metadata = {
+  title: "Clientes",
+  robots: { index: false, follow: false },
+};
+
+async function PanelContent() {
+  await connection();
+  const session = await getClientSession();
+  if (!session) redirect("/clientes/login");
+
+  const cameras = toCameraFeed(await listClientCameras(session.id));
+
+  return (
+    <ClientChrome action={<LogoutForm action="/api/client/logout" />}>
+      <main className="flex h-[calc(100dvh-4.25rem)] min-h-0 w-full flex-1 flex-col gap-3 overflow-hidden px-4 py-4 sm:px-6">
+        <ClientPanel
+          clientName={session.name}
+          cameras={cameras}
+          support={getClientSupport()}
+        />
+      </main>
+    </ClientChrome>
+  );
+}
+
+export default function ClientPanelPage() {
+  return (
+    <Suspense fallback={null}>
+      <PanelContent />
+    </Suspense>
+  );
+}

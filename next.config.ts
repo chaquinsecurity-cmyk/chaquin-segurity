@@ -1,9 +1,11 @@
 import type { NextConfig } from "next";
+import { addAppIdentity } from "./src/lib/identity/add-app-identity";
 
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
-  partialPrefetching: true,
+  partialPrefetching: false,
+  serverExternalPackages: ["@electric-sql/pglite", "pg"],
   turbopack: {
     rules: {
       "*.css": {
@@ -14,4 +16,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default addAppIdentity(nextConfig);

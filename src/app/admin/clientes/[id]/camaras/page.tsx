@@ -1,0 +1,77 @@
+import { connection } from "next/server";
+import type { Metadata } from "next";
+import { notFound, redirect } from "next/navigation";
+import { Suspense } from "react";
+import { AdminCamerasView } from "@/components/admin-cameras-view";
+import { LocaleLoading } from "@/components/locale-provider";
+import { getAdminSession } from "@/lib/admin-auth";
+import { listSiteCameras } from "@/lib/cameras";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+import { getRequestLocale } from "@/lib/i18n/locale";
+import { getLeadById } from "@/lib/leads";
+
+export const metadata: Metadata = {
+  title: "Cameras",
+  robots: { index: false, follow: false },
+};
+
+function parseLeadId(value: string): number | null {
+  const id = Number(value);
+  if (!Number.isInteger(id) || id < 1) return null;
+  return id;
+}
+
+async function CamerasContent({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  await connection();
+  if (!(await getAdminSession())) redirect("/admin/login");
+
+  const { id } = await params;
+  const leadId = parseLeadId(id);
+  if (leadId === null) notFound();
+
+  const lead = await getLeadById(leadId);
+  if (!lead) notFound();
+
+  const cameras = await listSiteCameras(leadId);
+  const t = getDictionary(await getRequestLocale());
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col gap-3">
+      <div className="flex shrink-0 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="text-xs font-medium tracking-[0.38em] text-accent uppercase">
+            {t.admin.clientEyebrow}
+          </p>
+          <h1 className="mt-1 font-display text-2xl font-medium sm:text-3xl">
+            {lead.name}
+          </h1>
+        </div>
+        <a
+          href={`/admin/clientes/${lead.id}`}
+          className="inline-flex h-10 w-fit items-center rounded-sm border border-border bg-surface px-4 text-xs font-semibold tracking-wide text-foreground uppercase hover:border-accent"
+        >
+          {t.admin.file.toFile}
+        </a>
+      </div>
+      <AdminCamerasView cameras={cameras} leadId={lead.id} />
+    </div>
+  );
+}
+
+export default function CamerasPage({
+  params,
+}: PageProps<"/admin/clientes/[id]/camaras">) {
+  return (
+    <main className="flex h-[calc(100dvh-4.25rem)] min-h-0 w-full flex-1 flex-col gap-3 overflow-hidden bg-[#0c2318] px-4 py-4 text-[#eef6f0] sm:px-6">
+      <Suspense
+        fallback={<LocaleLoading />}
+      >
+        <CamerasContent params={params} />
+      </Suspense>
+    </main>
+  );
+}
