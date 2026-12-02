@@ -146,6 +146,30 @@ export async function sendLeadNotification(
   return sendMail({ to: MAIL_FROM, subject, text, html });
 }
 
+export async function sendAuthCodeEmail(
+  to: string,
+  code: string,
+): Promise<{ ok: true } | { ok: false; error: "config" | "send" }> {
+  const subject = "CHAQUÍN SECURITY — Código de acceso";
+  const text = [
+    "Tu código de verificación de CHAQUÍN SECURITY es:",
+    "",
+    code,
+    "",
+    "Vence en 10 minutos. Si no pediste este código, ignora el mensaje.",
+    "",
+    COMPANY_NAME,
+  ].join("\n");
+  const html = `
+    <div style="font-family:Georgia,serif;color:#18181b;line-height:1.5">
+      <p>Tu código de verificación de <strong>${COMPANY_NAME}</strong> es:</p>
+      <p style="font-size:28px;letter-spacing:0.2em;font-weight:600">${escapeHtml(code)}</p>
+      <p style="font-size:13px;color:#52525b">Vence en 10 minutos. Si no pediste este código, ignora el mensaje.</p>
+    </div>
+  `;
+  return sendMail({ to, subject, text, html });
+}
+
 function escapeHtml(value: string) {
   return value
     .replaceAll("&", "&amp;")

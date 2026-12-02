@@ -5,76 +5,67 @@ import {
   adminSessionCookieOptions,
   createAdminSessionToken,
 } from "@/lib/admin-auth";
+import { startOtpChallenge, type OtpChannel } from "@/lib/admin-otp";
 import { authenticateStaff } from "@/lib/staff";
 
-async function readCredentials(request: Request) {
+async function readBody(request: Request) {
   const type = request.headers.get("content-type") ?? "";
   if (type.includes("application/json")) {
     try {
       const body: unknown = await request.json();
       if (!body || typeof body !== "object") {
-        return { email: "", password: "" };
+        return { email: "", password: "", channel: "email" as OtpChannel };
       }
-      const email =
-        "email" in body ? String(body.email ?? "").trim() : "";
-      const password =
-        "password" in body ? String(body.password ?? "") : "";
-      return { email, password };
+      return {
+        email: "email" in body ? String(body.email ?? "").trim() : "",
+        password: "password" in body ? String(body.password ?? "") : "",
+        channel:
+          "channel" in body && body.channel === "phone"
+            ? ("phone" as const)
+            : ("email" as const),
+      };
     } catch {
-      return { email: "", password: "" };
+      return { email: "", password: "", channel: "email" as OtpChannel };
     }
   }
   const form = await request.formData();
   return {
     email: String(form.get("email") ?? "").trim(),
     password: String(form.get("password") ?? ""),
+    channel:
+      String(form.get("channel") ?? "") === "phone"
+        ? ("phone" as const)
+        : ("email" as const),
   };
 }
 
-function isFormPost(request: Request) {
-  const type = request.headers.get("content-type") ?? "";
-  return !type.includes("application/json");
-}
-
 export async function POST(request: Request) {
-  const { email, password } = await readCredentials(request);
-  const form = isFormPost(request);
+  const { email, password, channel } = await readBody(request);
 
   if (!password) {
-    if (form) {
-      return NextResponse.redirect(new URL("/admin/login?error=1", request.url), 303);
-    }
     return NextResponse.json({ error: "invalid" }, { status: 400 });
   }
 
-  let token = "";
   if (email) {
     const staff = await authenticateStaff(email, password);
-    if (staff) {
-      token = createAdminSessionToken({
-        role: staff.role,
-        staffId: staff.id,
-        name: staff.name,
-      });
+    if (!staff) {
+      return NextResponse.json({ error: "unauthorized" }, { status: 401 });
     }
-  }
-  if (!token && adminPasswordsMatch(password)) {
-    token = createAdminSessionToken();
+    const otp = await startOtpChallenge(staff, channel);
+    if (!otp.ok) {
+      return NextResponse.json({ error: otp.error, needsOtp: true }, { status: 400 });
+    }
+    return NextResponse.json({ ok: true, needsOtp: true, channel: otp.channel });
   }
 
-  if (!token) {
-    if (form) {
-      return NextResponse.redirect(new URL("/admin/login?error=1", request.url), 303);
-    }
+  if (!adminPasswordsMatch(password)) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
-  const response = form
-    ? NextResponse.redirect(new URL("/admin", request.url), 303)
-    : NextResponse.json({ ok: true });
+  const response = NextResponse.json({ ok: true, needsOtp: false });
   response.cookies.set(
     ADMIN_SESSION_COOKIE,
-    token,
+    createAdminSessionToken(),
     adminSessionCookieOptions(),
   );
   return response;

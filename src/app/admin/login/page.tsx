@@ -8,6 +8,7 @@ import { getAdminSession, isDemoAdminAuth } from "@/lib/admin-auth";
 import { DEMO_ADMIN_PASSWORD } from "@/lib/admin-demo";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getRequestLocale } from "@/lib/i18n/locale";
+import { countStaff } from "@/lib/staff";
 
 export const metadata: Metadata = {
   title: "Admin",
@@ -18,6 +19,7 @@ async function LoginContent() {
   await connection();
   if (await getAdminSession()) redirect("/admin");
   const t = getDictionary(await getRequestLocale());
+  const canRegister = (await countStaff()) === 0;
 
   return (
     <div className="mx-auto flex w-full max-w-md flex-col gap-6">
@@ -31,6 +33,7 @@ async function LoginContent() {
         <p className="mt-3 text-sm leading-6 text-muted">{t.admin.loginBody}</p>
       </div>
       <AdminLoginForm
+        canRegister={canRegister}
         demoPassword={isDemoAdminAuth() ? DEMO_ADMIN_PASSWORD : null}
       />
     </div>

@@ -45,7 +45,7 @@ export function adminPasswordsMatch(input: string) {
   return timingSafeEqual(expected, incoming);
 }
 
-function signPayload(payload: string) {
+export function signPayload(payload: string) {
   return createHmac("sha256", signingKey()).update(payload).digest("hex");
 }
 
