@@ -2,7 +2,13 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import pg from "pg";
 
-const connectionString = process.env.DATABASE_URL;
+let connectionString = process.env.DATABASE_URL?.trim() ?? "";
+if (
+  (connectionString.startsWith('"') && connectionString.endsWith('"')) ||
+  (connectionString.startsWith("'") && connectionString.endsWith("'"))
+) {
+  connectionString = connectionString.slice(1, -1).trim();
+}
 
 if (!connectionString) {
   console.log("No DATABASE_URL; skipping migrations.");

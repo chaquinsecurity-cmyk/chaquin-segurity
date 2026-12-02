@@ -2,14 +2,11 @@
   "name": "chaquin-segurity",
   "version": "0.1.0",
   "private": true,
-  "engines": {
-    "node": "22.x"
-  },
   "scripts": {
     "dev": "env -u DATABASE_URL next dev --hostname 0.0.0.0",
     "dev:db": "next dev --hostname 0.0.0.0",
     "db:migrate": "node scripts/migrate.mjs",
-    "build": "next build && node scripts/migrate.mjs",
+    "build": "next build",
     "start": "next start",
     "lint": "eslint"
   },

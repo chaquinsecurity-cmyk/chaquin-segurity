@@ -33,6 +33,17 @@ function wrapQuery(
   };
 }
 
+function databaseUrl() {
+  let raw = process.env.DATABASE_URL?.trim() ?? "";
+  if (
+    (raw.startsWith('"') && raw.endsWith('"')) ||
+    (raw.startsWith("'") && raw.endsWith("'"))
+  ) {
+    raw = raw.slice(1, -1).trim();
+  }
+  return raw;
+}
+
 function applyMigrations(execSql: (sql: string) => Promise<unknown>) {
   const dir = join(process.cwd(), "migrations");
   const files = readdirSync(dir)
@@ -47,10 +58,12 @@ function applyMigrations(execSql: (sql: string) => Promise<unknown>) {
 }
 
 async function createDb(): Promise<DbClient> {
-  const connectionString = process.env.DATABASE_URL?.trim();
+  const connectionString = databaseUrl();
 
   if (connectionString) {
-    return wrapQuery(new Pool({ connectionString }));
+    const pool = wrapQuery(new Pool({ connectionString }));
+    await applyMigrations((sql) => pool.query(sql));
+    return pool;
   }
 
   if (process.env.VERCEL) {
