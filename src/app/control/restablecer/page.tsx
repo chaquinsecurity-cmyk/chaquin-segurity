@@ -16,7 +16,8 @@ export default async function ResetPasswordPage({
 }: PageProps<"/control/restablecer">) {
   await connection();
   const t = getDictionary(await getRequestLocale());
-  const { token } = await searchParams;
+  const { token: tokenParam } = await searchParams;
+  const token = Array.isArray(tokenParam) ? (tokenParam[0] ?? "") : (tokenParam ?? "");
 
   return (
     <main className="relative isolate flex min-h-dvh flex-1 flex-col">
@@ -36,7 +37,7 @@ export default async function ResetPasswordPage({
         <Logo size="lg" className="text-white" />
         <h1 className="sr-only">{t.admin.auth.resetTitle}</h1>
         <div className="mt-8 w-full max-w-[19rem]">
-          <ResetPasswordForm token={token ?? ""} />
+          <ResetPasswordForm token={token} />
         </div>
       </div>
     </main>
