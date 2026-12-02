@@ -123,7 +123,11 @@ async function tokenRequest(body: Record<string, string>) {
   if (!response.ok || !payload.access_token) {
     throw new Error(payload.error || "token");
   }
-  return payload;
+  return {
+    access_token: payload.access_token,
+    refresh_token: payload.refresh_token,
+    expires_in: payload.expires_in,
+  };
 }
 
 async function fetchGoogleEmail(accessToken: string) {

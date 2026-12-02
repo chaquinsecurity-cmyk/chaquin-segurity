@@ -6,7 +6,7 @@ function lanDevOrigins() {
   const origins = ["192.168.*.*", "10.*.*.*"];
   for (const addrs of Object.values(os.networkInterfaces())) {
     for (const addr of addrs ?? []) {
-      if ((addr.family === "IPv4" || addr.family === 4) && !addr.internal) {
+      if (addr.family === "IPv4" && !addr.internal) {
         origins.push(addr.address);
       }
     }
