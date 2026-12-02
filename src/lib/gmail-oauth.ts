@@ -1,6 +1,7 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { deleteSetting, getSetting, setSetting } from "@/lib/app-settings";
 import { COMPANY_EMAIL, COMPANY_NAME } from "@/lib/company";
 
 const DATA_DIR = path.join(process.cwd(), "data");
@@ -161,14 +162,24 @@ export async function exchangeGmailCode(input: {
     email,
   };
   await writeJson(TOKEN_FILE, session);
+  await setSetting("gmail_oauth", JSON.stringify(session));
   return session;
 }
 
 export async function getGmailSession(): Promise<GmailSession | null> {
+  const stored = await getSetting("gmail_oauth");
+  if (stored) {
+    try {
+      return JSON.parse(stored) as GmailSession;
+    } catch {
+      // fall through to file
+    }
+  }
   return readJson<GmailSession>(TOKEN_FILE);
 }
 
 export async function clearGmailSession() {
+  await deleteSetting("gmail_oauth");
   try {
     await unlink(TOKEN_FILE);
   } catch {
@@ -198,6 +209,7 @@ async function accessToken(): Promise<{ token: string; email: string } | null> {
       expiry: Date.now() + Math.max(60, Number(tokens.expires_in) || 3600) * 1000,
     };
     await writeJson(TOKEN_FILE, next);
+    await setSetting("gmail_oauth", JSON.stringify(next));
     return { token: next.access_token, email: next.email };
   } catch {
     return null;

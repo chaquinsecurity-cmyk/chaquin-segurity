@@ -1,7 +1,6 @@
 import { connection } from "next/server";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { getAdminSession } from "@/lib/admin-auth";
 import {
   GMAIL_OAUTH_COOKIE,
   exchangeGmailCode,
@@ -11,11 +10,7 @@ import {
 export async function GET(request: Request) {
   await connection();
   const origin = new URL(request.url).origin;
-  const admin = new URL("/admin", origin);
-
-  if (!(await getAdminSession())) {
-    return NextResponse.redirect(new URL("/control", origin));
-  }
+  const control = new URL("/control", origin);
 
   const url = new URL(request.url);
   const error = url.searchParams.get("error");
@@ -25,7 +20,7 @@ export async function GET(request: Request) {
   const expected = store.get(GMAIL_OAUTH_COOKIE)?.value ?? "";
 
   const done = (status: string) => {
-    const response = NextResponse.redirect(`${admin}?gmail=${status}`);
+    const response = NextResponse.redirect(`${control}?gmail=${status}`);
     response.cookies.set(GMAIL_OAUTH_COOKIE, "", {
       httpOnly: true,
       sameSite: "lax",

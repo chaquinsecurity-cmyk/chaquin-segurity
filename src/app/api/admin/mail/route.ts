@@ -14,10 +14,7 @@ async function requireAdmin() {
 }
 
 export async function GET() {
-  if (!(await requireAdmin())) {
-    return Response.json({ error: "unauthorized" }, { status: 401 });
-  }
-
+  await connection();
   const email = (await connectedGmailEmail()) || MAIL_FROM;
   return Response.json({
     configured: await isMailConfigured(),
@@ -28,9 +25,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  if (!(await requireAdmin())) {
-    return Response.json({ error: "unauthorized" }, { status: 401 });
-  }
+  await connection();
 
   let body: unknown;
   try {
@@ -60,12 +55,17 @@ export async function POST(request: Request) {
   }
 
   if (!payload.send) {
+    const email = (await connectedGmailEmail()) || MAIL_FROM;
     return Response.json({
       ok: true,
       configured: await isMailConfigured(),
-      from: MAIL_FROM,
-      email: MAIL_FROM,
+      from: email,
+      email,
     });
+  }
+
+  if (!(await requireAdmin())) {
+    return Response.json({ error: "unauthorized" }, { status: 401 });
   }
 
   const to = String(payload.send.to ?? "").trim().toLowerCase();

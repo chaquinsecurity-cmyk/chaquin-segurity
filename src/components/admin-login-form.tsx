@@ -5,15 +5,18 @@ import { useState, type FormEvent } from "react";
 import { useI18n } from "@/components/locale-provider";
 
 type FormStatus = "idle" | "loading" | "error" | "success";
-type Step = "login" | "register" | "otp";
-type Channel = "email" | "phone";
+type Step = "login" | "register" | "otp" | "forgot";
 
 const fieldClass =
   "h-12 rounded-sm border border-border bg-surface px-4 text-foreground outline-none focus:border-accent";
 
+const compactFieldClass =
+  "h-9 rounded-sm border border-white/40 bg-white/10 px-3 text-sm text-white outline-none focus:border-accent";
+
 type AdminLoginFormProps = {
   demoPassword: string | null;
   canRegister: boolean;
+  compact?: boolean;
   portal?: "control" | "staff";
   redirectTo?: string;
 };
@@ -35,6 +38,8 @@ function errorMessage(t: ReturnType<typeof useI18n>["t"], code: string | null) {
       return auth.forbidden;
     case "email":
       return t.admin.ops.emailTaken;
+    case "mismatch":
+      return t.admin.auth.resetInvalid;
     default:
       return t.admin.badPassword;
   }
@@ -43,6 +48,7 @@ function errorMessage(t: ReturnType<typeof useI18n>["t"], code: string | null) {
 export function AdminLoginForm({
   demoPassword,
   canRegister,
+  compact = false,
   portal = "staff",
   redirectTo = "/admin",
 }: AdminLoginFormProps) {
@@ -50,7 +56,6 @@ export function AdminLoginForm({
   const { t } = useI18n();
   const auth = t.admin.auth;
   const [step, setStep] = useState<Step>(canRegister ? "register" : "login");
-  const [channel, setChannel] = useState<Channel>("email");
   const [status, setStatus] = useState<FormStatus>("idle");
   const [error, setError] = useState<string | null>(null);
 
@@ -68,7 +73,7 @@ export function AdminLoginForm({
           email: String(data.get("email") ?? "").trim(),
           phone: String(data.get("phone") ?? ""),
           password: String(data.get("password") ?? ""),
-          channel,
+          channel: "email",
         }),
       });
       const payload = (await response.json()) as {
@@ -96,11 +101,12 @@ export function AdminLoginForm({
     try {
       const response = await fetch("/api/admin/login", {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           email: String(data.get("email") ?? "").trim(),
           password: String(data.get("password") ?? ""),
-          channel,
+          channel: "email",
           portal,
         }),
       });
@@ -108,14 +114,15 @@ export function AdminLoginForm({
         needsOtp?: boolean;
         error?: string;
       };
+      if (payload.needsOtp) {
+        setStep("otp");
+        setError(payload.error ?? null);
+        setStatus(payload.error ? "error" : "idle");
+        return;
+      }
       if (!response.ok) {
         setError(payload.error ?? "unauthorized");
         setStatus("error");
-        return;
-      }
-      if (payload.needsOtp) {
-        setStep("otp");
-        setStatus("idle");
         return;
       }
       setStatus("success");
@@ -135,6 +142,7 @@ export function AdminLoginForm({
     try {
       const response = await fetch("/api/admin/verify-otp", {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ code: String(data.get("code") ?? "") }),
       });
@@ -144,11 +152,36 @@ export function AdminLoginForm({
         return;
       }
       setStatus("success");
-      router.push(redirectTo);
-      router.refresh();
+      window.location.assign(redirectTo);
     } catch {
       setStatus("error");
       setError("otp");
+    }
+  }
+
+  async function onForgot(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    setStatus("loading");
+    setError(null);
+    try {
+      const response = await fetch("/api/admin/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: String(data.get("email") ?? "").trim(),
+        }),
+      });
+      const payload = (await response.json()) as { error?: string };
+      if (!response.ok) {
+        setError(payload.error ?? "send");
+        setStatus("error");
+        return;
+      }
+      setStatus("success");
+    } catch {
+      setError("send");
+      setStatus("error");
     }
   }
 
@@ -158,8 +191,9 @@ export function AdminLoginForm({
     try {
       const response = await fetch("/api/admin/otp", {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ channel }),
+        body: JSON.stringify({ channel: "email" }),
       });
       const payload = (await response.json()) as { error?: string };
       if (!response.ok) {
@@ -174,33 +208,20 @@ export function AdminLoginForm({
     }
   }
 
-  const channelPicker = (
-    <fieldset className="flex flex-col gap-2 text-sm text-muted">
-      <legend>{auth.sendVia}</legend>
-      <label className="flex items-center gap-2">
-        <input
-          type="radio"
-          name="channel"
-          checked={channel === "email"}
-          onChange={() => setChannel("email")}
-        />
-        {auth.viaEmail}
-      </label>
-      <label className="flex items-center gap-2">
-        <input
-          type="radio"
-          name="channel"
-          checked={channel === "phone"}
-          onChange={() => setChannel("phone")}
-        />
-        {auth.viaPhone}
-      </label>
-    </fieldset>
-  );
+  const inputClass = compact ? compactFieldClass : fieldClass;
+  const labelClass = compact
+    ? "flex flex-col gap-1.5 text-xs text-white/80"
+    : "flex flex-col gap-2 text-sm text-muted";
+  const tabIdle = compact
+    ? "border border-white/40 text-white/80"
+    : "border border-border text-muted";
+  const submitClass = compact
+    ? "inline-flex h-9 w-full items-center justify-center rounded-sm bg-accent px-4 text-xs font-semibold tracking-wide text-background uppercase hover:bg-accent-strong disabled:opacity-60"
+    : "inline-flex h-12 w-full items-center justify-center rounded-sm bg-accent px-5 text-sm font-medium text-background hover:bg-accent-strong disabled:opacity-60";
 
   return (
-    <div className="flex flex-col gap-6">
-      {canRegister && step !== "otp" ? (
+    <div className={compact ? "flex flex-col gap-4" : "flex flex-col gap-6"}>
+      {canRegister && step !== "otp" && step !== "forgot" ? (
         <div className="flex gap-2">
           <button
             type="button"
@@ -208,10 +229,8 @@ export function AdminLoginForm({
               setStep("register");
               setError(null);
             }}
-            className={`h-10 flex-1 rounded-sm text-xs font-semibold tracking-wide uppercase ${
-              step === "register"
-                ? "bg-accent text-background"
-                : "border border-border text-muted"
+            className={`${compact ? "h-9 text-[0.65rem]" : "h-10 text-xs"} flex-1 rounded-sm font-semibold tracking-wide uppercase ${
+              step === "register" ? "bg-accent text-background" : tabIdle
             }`}
           >
             {auth.register}
@@ -222,10 +241,8 @@ export function AdminLoginForm({
               setStep("login");
               setError(null);
             }}
-            className={`h-10 flex-1 rounded-sm text-xs font-semibold tracking-wide uppercase ${
-              step === "login"
-                ? "bg-accent text-background"
-                : "border border-border text-muted"
+            className={`${compact ? "h-9 text-[0.65rem]" : "h-10 text-xs"} flex-1 rounded-sm font-semibold tracking-wide uppercase ${
+              step === "login" ? "bg-accent text-background" : tabIdle
             }`}
           >
             {t.admin.enter}
@@ -234,20 +251,16 @@ export function AdminLoginForm({
       ) : null}
 
       {step === "register" ? (
-        <form className="flex flex-col gap-5" onSubmit={onRegister}>
-          <label className="flex flex-col gap-2 text-sm text-muted">
+        <form className={compact ? "flex flex-col gap-3" : "flex flex-col gap-5"} onSubmit={onRegister}>
+          <label className={labelClass}>
             {auth.name}
-            <input name="name" required minLength={2} className={fieldClass} />
+            <input name="name" required minLength={2} className={inputClass} />
           </label>
-          <label className="flex flex-col gap-2 text-sm text-muted">
+          <label className={labelClass}>
             {t.admin.colEmail}
-            <input name="email" type="email" required autoComplete="username" className={fieldClass} />
+            <input name="email" type="email" required autoComplete="username" className={inputClass} />
           </label>
-          <label className="flex flex-col gap-2 text-sm text-muted">
-            {auth.phone}
-            <input name="phone" type="tel" autoComplete="tel" className={fieldClass} />
-          </label>
-          <label className="flex flex-col gap-2 text-sm text-muted">
+          <label className={labelClass}>
             {auth.createPassword}
             <input
               name="password"
@@ -255,27 +268,22 @@ export function AdminLoginForm({
               required
               minLength={6}
               autoComplete="new-password"
-              className={fieldClass}
+              className={inputClass}
             />
           </label>
-          {channelPicker}
-          <button
-            type="submit"
-            disabled={status === "loading"}
-            className="inline-flex h-12 w-full items-center justify-center rounded-sm bg-accent px-5 text-sm font-medium text-background hover:bg-accent-strong disabled:opacity-60"
-          >
+          <button type="submit" disabled={status === "loading"} className={submitClass}>
             {status === "loading" ? auth.sending : auth.createAccount}
           </button>
         </form>
       ) : null}
 
       {step === "login" ? (
-        <form className="flex flex-col gap-5" onSubmit={onLogin}>
-          <label className="flex flex-col gap-2 text-sm text-muted">
+        <form className={compact ? "flex flex-col gap-3" : "flex flex-col gap-5"} onSubmit={onLogin}>
+          <label className={labelClass}>
             {t.admin.colEmail}
-            <input name="email" type="email" required autoComplete="username" className={fieldClass} />
+            <input name="email" type="email" required autoComplete="username" className={inputClass} />
           </label>
-          <label className="flex flex-col gap-2 text-sm text-muted">
+          <label className={labelClass}>
             {t.admin.password}
             <input
               name="password"
@@ -283,26 +291,74 @@ export function AdminLoginForm({
               required
               autoComplete="current-password"
               defaultValue={demoPassword ?? ""}
-              className={fieldClass}
+              className={inputClass}
             />
           </label>
-          {channelPicker}
           <button
             type="submit"
             disabled={status === "loading" || status === "success"}
-            className="inline-flex h-12 w-full items-center justify-center rounded-sm bg-accent px-5 text-sm font-medium text-background hover:bg-accent-strong disabled:opacity-60"
+            className={submitClass}
           >
             {status === "loading" ? t.admin.entering : t.admin.enter}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setStep("forgot");
+              setError(null);
+              setStatus("idle");
+            }}
+            className={
+              compact
+                ? "text-xs text-white/80 underline-offset-4 hover:underline"
+                : "text-sm text-muted underline-offset-4 hover:underline"
+            }
+          >
+            {auth.forgot}
+          </button>
+        </form>
+      ) : null}
+
+      {step === "forgot" ? (
+        <form className={compact ? "flex flex-col gap-3" : "flex flex-col gap-5"} onSubmit={onForgot}>
+          <p className={compact ? "text-xs text-white/80" : "text-sm text-muted"}>
+            {auth.forgotHint}
+          </p>
+          <label className={labelClass}>
+            {t.admin.colEmail}
+            <input name="email" type="email" required autoComplete="username" className={inputClass} />
+          </label>
+          <button
+            type="submit"
+            disabled={status === "loading" || status === "success"}
+            className={submitClass}
+          >
+            {status === "loading" ? auth.sending : auth.forgotSend}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setStep("login");
+              setError(null);
+              setStatus("idle");
+            }}
+            className={
+              compact
+                ? "text-xs text-white/80 underline-offset-4 hover:underline"
+                : "text-sm text-muted underline-offset-4 hover:underline"
+            }
+          >
+            {auth.forgotBack}
           </button>
         </form>
       ) : null}
 
       {step === "otp" ? (
-        <form className="flex flex-col gap-5" onSubmit={onVerify}>
-          <p className="text-sm text-muted">
-            {channel === "phone" ? auth.codeSentPhone : auth.codeSentEmail}
+        <form className={compact ? "flex flex-col gap-3" : "flex flex-col gap-5"} onSubmit={onVerify}>
+          <p className={compact ? "text-xs text-white/80" : "text-sm text-muted"}>
+            {auth.codeSentEmail}
           </p>
-          <label className="flex flex-col gap-2 text-sm text-muted">
+          <label className={labelClass}>
             {auth.code}
             <input
               name="code"
@@ -311,13 +367,13 @@ export function AdminLoginForm({
               required
               minLength={6}
               maxLength={6}
-              className={fieldClass}
+              className={inputClass}
             />
           </label>
           <button
             type="submit"
             disabled={status === "loading" || status === "success"}
-            className="inline-flex h-12 w-full items-center justify-center rounded-sm bg-accent px-5 text-sm font-medium text-background hover:bg-accent-strong disabled:opacity-60"
+            className={submitClass}
           >
             {status === "loading" ? t.admin.entering : auth.verify}
           </button>
@@ -325,7 +381,11 @@ export function AdminLoginForm({
             type="button"
             onClick={resend}
             disabled={status === "loading"}
-            className="text-sm text-muted underline-offset-4 hover:underline"
+            className={
+              compact
+                ? "text-xs text-white/80 underline-offset-4 hover:underline"
+                : "text-sm text-muted underline-offset-4 hover:underline"
+            }
           >
             {auth.resend}
           </button>
@@ -333,14 +393,18 @@ export function AdminLoginForm({
       ) : null}
 
       {status === "error" ? (
-        <p className="text-sm text-red-600" role="alert">
-          {error === "otp" ? auth.badCode : errorMessage(t, error)}
+        <p className={compact ? "text-xs text-red-200" : "text-sm text-red-600"} role="alert">
+          {error === "otp"
+            ? auth.badCode
+            : error === "send" && step === "forgot"
+              ? auth.forgotSendError
+              : errorMessage(t, error)}
         </p>
       ) : null}
 
       {status === "success" ? (
         <p className="text-sm text-accent" role="status">
-          {t.admin.opening}
+          {step === "forgot" ? auth.forgotSent : t.admin.opening}
         </p>
       ) : null}
     </div>

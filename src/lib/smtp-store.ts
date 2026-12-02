@@ -1,5 +1,6 @@
 import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { deleteSetting, getSetting, setSetting } from "@/lib/app-settings";
 
 const SMTP_FILE = path.join(process.cwd(), "data", "smtp.json");
 
@@ -22,6 +23,7 @@ export async function getStoredSmtpPass(): Promise<string> {
 }
 
 export async function saveStoredSmtpPass(pass: string) {
+  await setSetting("smtp_pass", pass);
   await mkdir(path.dirname(SMTP_FILE), { recursive: true });
   await writeFile(SMTP_FILE, `${JSON.stringify({ pass }, null, 2)}\n`, {
     encoding: "utf8",
@@ -30,7 +32,11 @@ export async function saveStoredSmtpPass(pass: string) {
 }
 
 export async function smtpPassword(): Promise<string> {
-  return envSmtpPass() || (await getStoredSmtpPass());
+  return (
+    envSmtpPass() ||
+    (await getSetting("smtp_pass")) ||
+    (await getStoredSmtpPass())
+  );
 }
 
 export async function isSmtpConfigured() {
@@ -38,6 +44,7 @@ export async function isSmtpConfigured() {
 }
 
 export async function clearStoredSmtpPass() {
+  await deleteSetting("smtp_pass");
   try {
     await unlink(SMTP_FILE);
   } catch {

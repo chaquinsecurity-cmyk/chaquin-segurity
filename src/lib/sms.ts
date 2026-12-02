@@ -1,12 +1,11 @@
 import { toWhatsAppDigits } from "@/lib/company";
+import { getTwilioConfig } from "@/lib/twilio-store";
 
 export async function sendAuthCodeSms(
   phone: string,
   code: string,
 ): Promise<{ ok: true } | { ok: false; error: "config" | "send" }> {
-  const sid = process.env.TWILIO_ACCOUNT_SID?.trim();
-  const token = process.env.TWILIO_AUTH_TOKEN?.trim();
-  const from = process.env.TWILIO_FROM_NUMBER?.trim();
+  const { sid, token, from } = await getTwilioConfig();
   if (!sid || !token || !from) {
     return { ok: false, error: "config" };
   }

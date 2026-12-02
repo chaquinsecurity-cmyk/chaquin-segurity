@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import {
   ADMIN_SESSION_COOKIE,
@@ -21,11 +22,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "invalid" }, { status: 401 });
   }
 
-  const response = NextResponse.json({ ok: true });
-  response.cookies.set(
+  const store = await cookies();
+  store.set(
     ADMIN_SESSION_COOKIE,
     sessionCookieFromStaff(staff),
     adminSessionCookieOptions(),
   );
-  return response;
+  return NextResponse.json({ ok: true });
 }

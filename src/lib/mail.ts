@@ -51,27 +51,28 @@ async function sendMail(input: {
   text: string;
   html: string;
 }): Promise<{ ok: true } | { ok: false; error: "config" | "send" }> {
-  const gmail = await sendViaGmailApi(input);
-  if (gmail.ok || gmail.error === "send") {
-    return gmail.ok ? { ok: true } : gmail;
-  }
-
   const pass = await smtpPassword();
-  if (!pass) return { ok: false, error: "config" };
-
-  try {
-    await gmailTransport(pass).sendMail({
-      from: `"${MAIL_FROM_NAME}" <${MAIL_FROM}>`,
-      to: input.to,
-      replyTo: MAIL_FROM,
-      subject: input.subject,
-      text: input.text,
-      html: input.html,
-    });
-    return { ok: true };
-  } catch {
-    return { ok: false, error: "send" };
+  if (pass) {
+    try {
+      await gmailTransport(pass).sendMail({
+        from: `"${MAIL_FROM_NAME}" <${MAIL_FROM}>`,
+        to: input.to,
+        replyTo: MAIL_FROM,
+        subject: input.subject,
+        text: input.text,
+        html: input.html,
+      });
+      return { ok: true };
+    } catch (error) {
+      console.error("Gmail SMTP send failed", error);
+    }
   }
+
+  const gmail = await sendViaGmailApi(input);
+  if (gmail.ok) return { ok: true };
+  if (gmail.error === "send") return gmail;
+  if (!pass) return { ok: false, error: "config" };
+  return { ok: false, error: "send" };
 }
 
 export async function sendClientFormEmail(input: {
@@ -165,6 +166,36 @@ export async function sendAuthCodeEmail(
       <p>Tu código de verificación de <strong>${COMPANY_NAME}</strong> es:</p>
       <p style="font-size:28px;letter-spacing:0.2em;font-weight:600">${escapeHtml(code)}</p>
       <p style="font-size:13px;color:#52525b">Vence en 10 minutos. Si no pediste este código, ignora el mensaje.</p>
+    </div>
+  `;
+  return sendMail({ to, subject, text, html });
+}
+
+export async function sendPasswordResetEmail(
+  to: string,
+  resetUrl: string,
+): Promise<{ ok: true } | { ok: false; error: "config" | "send" }> {
+  const subject = "CHAQUÍN SECURITY — Restablecer contraseña";
+  const text = [
+    "Recibimos un pedido para restablecer tu contraseña de administrador.",
+    "",
+    "Abre este enlace (vence en 30 minutos):",
+    resetUrl,
+    "",
+    "Si no pediste este cambio, ignora el mensaje.",
+    "",
+    COMPANY_NAME,
+  ].join("\n");
+  const html = `
+    <div style="font-family:Georgia,serif;color:#18181b;line-height:1.5">
+      <p>Recibimos un pedido para restablecer tu contraseña de administrador de <strong>${COMPANY_NAME}</strong>.</p>
+      <p style="margin:24px 0">
+        <a href="${escapeHtml(resetUrl)}"
+           style="display:inline-block;background:#0c2318;color:#eef6f0;padding:12px 18px;text-decoration:none;border-radius:2px">
+          Restablecer contraseña
+        </a>
+      </p>
+      <p style="font-size:13px;color:#52525b">El enlace vence en 30 minutos. Si no pediste este cambio, ignora el mensaje.</p>
     </div>
   `;
   return sendMail({ to, subject, text, html });

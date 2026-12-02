@@ -72,6 +72,35 @@ export async function countStaff() {
   return Number(result.rows[0]?.n ?? 0);
 }
 
+export async function getStaffByEmail(email: string): Promise<StaffUser | null> {
+  await ensureStaffTable();
+  const db = await getDb();
+  const result = await db.query<StaffUser>(
+    `SELECT id, name, email, phone, role FROM staff_users
+     WHERE lower(email) = lower($1)
+     LIMIT 1`,
+    [email.trim()],
+  );
+  const row = result.rows[0];
+  if (!row || (row.role !== "admin" && row.role !== "supervisor")) return null;
+  return row;
+}
+
+export async function updateStaffPassword(
+  staffId: number,
+  email: string,
+  password: string,
+) {
+  if (password.length < 6) return { error: "invalid" as const };
+  await ensureStaffTable();
+  const db = await getDb();
+  await db.query(
+    `UPDATE staff_users SET password_hash = $1 WHERE id = $2`,
+    [hashStaffPassword(email, password), staffId],
+  );
+  return { ok: true as const };
+}
+
 export async function getStaffById(id: number): Promise<StaffUser | null> {
   await ensureStaffTable();
   const db = await getDb();

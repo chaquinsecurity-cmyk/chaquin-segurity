@@ -18,7 +18,7 @@ export default async function ControlLayout({
   return (
     <LocaleProvider locale={locale} t={t}>
       <DocumentLang lang={locale} />
-      <div className="flex min-h-dvh flex-1 flex-col bg-[#0c2318] text-[#eef6f0]">
+      <div className="flex min-h-dvh flex-1 flex-col bg-[#0c2318] text-white">
         {children}
       </div>
     </LocaleProvider>

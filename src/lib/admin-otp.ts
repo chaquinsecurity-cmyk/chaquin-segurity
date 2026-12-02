@@ -77,15 +77,35 @@ export async function startOtpChallenge(
 ): Promise<{ ok: true; channel: OtpChannel } | { ok: false; error: string }> {
   await ensureOtpTable();
   const db = await getDb();
-  const recent = await db.query<{ created_at: string }>(
-    `SELECT created_at FROM admin_otp_challenges
+  const recent = await db.query<{
+    id: number;
+    channel: string;
+    created_at: string;
+    expires_at: string;
+    attempts: number;
+  }>(
+    `SELECT id, channel, created_at, expires_at, attempts
+     FROM admin_otp_challenges
      WHERE staff_id = $1
      ORDER BY created_at DESC
      LIMIT 1`,
     [staff.id],
   );
-  const last = recent.rows[0]?.created_at;
-  if (last && Date.now() - new Date(last).getTime() < 45_000) {
+  const last = recent.rows[0];
+  if (last && Date.now() - new Date(last.created_at).getTime() < 45_000) {
+    if (
+      new Date(last.expires_at).getTime() > Date.now() &&
+      last.attempts < MAX_ATTEMPTS
+    ) {
+      const store = await cookies();
+      store.set(OTP_COOKIE, createOtpCookie(staff.id, last.id), {
+        ...adminSessionCookieOptions(OTP_MAX_AGE),
+      });
+      return {
+        ok: true,
+        channel: last.channel === "phone" ? "phone" : "email",
+      };
+    }
     return { ok: false, error: "rate" };
   }
 

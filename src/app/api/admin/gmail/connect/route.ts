@@ -1,6 +1,5 @@
 import { connection } from "next/server";
 import { NextResponse } from "next/server";
-import { getAdminSession } from "@/lib/admin-auth";
 import {
   GMAIL_OAUTH_COOKIE,
   createOAuthState,
@@ -10,13 +9,9 @@ import {
 
 export async function GET(request: Request) {
   await connection();
-  if (!(await getAdminSession())) {
-    return NextResponse.redirect(new URL("/control", request.url));
-  }
-
   const app = await getGoogleOAuthApp();
   if (!app) {
-    return NextResponse.redirect(new URL("/admin?gmail=setup", request.url));
+    return NextResponse.redirect(new URL("/control?gmail=setup", request.url));
   }
 
   const origin = new URL(request.url).origin;

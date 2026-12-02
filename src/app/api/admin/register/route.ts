@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { startOtpChallenge, type OtpChannel } from "@/lib/admin-otp";
-import { countStaff, createStaff } from "@/lib/staff";
+import { countStaff, createStaff, deleteStaff } from "@/lib/staff";
 
 export async function POST(request: Request) {
   if ((await countStaff()) > 0) {
@@ -46,6 +46,7 @@ export async function POST(request: Request) {
   const otpChannel: OtpChannel = channel === "phone" ? "phone" : "email";
   const otp = await startOtpChallenge(created, otpChannel);
   if (!otp.ok) {
+    await deleteStaff(created.id);
     return NextResponse.json(
       { error: otp.error, needsOtp: true },
       { status: 400 },
