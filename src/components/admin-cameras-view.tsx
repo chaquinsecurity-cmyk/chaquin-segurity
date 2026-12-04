@@ -5,6 +5,7 @@ import { CameraWall } from "@/components/camera-wall";
 import { ClientHistoryPlayer } from "@/components/client-history-player";
 import { useI18n } from "@/components/locale-provider";
 import type { CameraFeedItem, CameraKind } from "@/lib/camera-types";
+import { DEMO_HLS_URL } from "@/lib/demo-stream";
 
 type AdminCamerasViewProps = {
   cameras: CameraFeedItem[];
@@ -189,9 +190,19 @@ export function AdminCamerasView({
               <input
                 value={streamUrl}
                 onChange={(event) => setStreamUrl(event.target.value)}
-                placeholder="https://…"
+                placeholder="https://…m3u8"
                 className={fieldClass}
               />
+              <button
+                type="button"
+                onClick={() => {
+                  setStreamUrl(DEMO_HLS_URL);
+                  if (name.trim().length < 2) setName("Sala demo HLS");
+                }}
+                className="self-start text-[0.65rem] font-semibold tracking-wide text-accent uppercase"
+              >
+                Usar señal de prueba HLS
+              </button>
             </label>
             <div className="flex items-end">
               <button

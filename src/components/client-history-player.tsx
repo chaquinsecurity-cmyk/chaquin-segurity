@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { HistoryTimeline } from "@/components/history-timeline";
+import { LiveVideo } from "@/components/live-video";
 import { useI18n } from "@/components/locale-provider";
 import type { CameraFeedItem } from "@/lib/camera-types";
 import {
@@ -100,13 +101,9 @@ function HistoryFeed({
   return (
     <div className="relative overflow-hidden rounded-sm border border-border bg-[#07150f] aspect-video min-h-[16rem]">
       {camera.stream_url ? (
-        <video
-          className="h-full w-full object-cover"
+        <LiveVideo
           src={camera.stream_url}
-          muted
-          loop
-          playsInline
-          autoPlay
+          className="h-full w-full object-cover"
         />
       ) : (
         <div

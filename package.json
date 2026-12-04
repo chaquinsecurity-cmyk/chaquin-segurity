@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "env -u DATABASE_URL next dev --hostname 0.0.0.0",
     "dev:db": "next dev --hostname 0.0.0.0",
+    "dev:phone": "node scripts/lan-https-proxy.mjs",
     "db:migrate": "node scripts/migrate.mjs",
     "build": "next build",
     "start": "next start",
@@ -12,6 +13,7 @@
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.1",
+    "hls.js": "^1.7.4",
     "next": "16.4.6",
     "nodemailer": "^10.6.2",
     "pg": "^8.23.1",

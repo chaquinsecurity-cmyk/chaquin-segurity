@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { LiveVideo } from "@/components/live-video";
 import { useI18n } from "@/components/locale-provider";
 import type { CameraFeedItem } from "@/lib/camera-types";
 
@@ -63,13 +64,9 @@ function CameraFeed({
   return (
     <div className="relative h-full min-h-0 w-full overflow-hidden rounded-sm border border-border bg-[#07150f]">
       {live ? (
-        <video
+        <LiveVideo
+          src={camera.stream_url ?? ""}
           className="h-full w-full object-cover"
-          src={camera.stream_url ?? undefined}
-          muted
-          loop
-          playsInline
-          autoPlay
         />
       ) : (
         <div
@@ -169,8 +166,12 @@ export function CameraWall({ cameras, liveLabel }: CameraWallProps) {
 
   useEffect(() => {
     if (userChose.current) return;
+    if (feeds.length <= 1) {
+      setMode({ type: "focus" });
+      return;
+    }
     setMode({ type: "group", size: wide ? 4 : 2 });
-  }, [wide]);
+  }, [feeds.length, wide]);
 
   useEffect(() => {
     function onPointerDown(event: PointerEvent) {

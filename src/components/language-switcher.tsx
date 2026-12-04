@@ -75,9 +75,9 @@ export function LanguageSwitcher({ current, label }: LanguageSwitcherProps) {
     <details ref={rootRef} className="group relative">
       <summary
         aria-label={label}
-        className="inline-flex h-9 list-none cursor-pointer items-center gap-2 rounded-full border border-zinc-300 bg-white px-2.5 text-zinc-800 shadow-sm transition-colors hover:border-zinc-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden"
+        className="inline-flex h-9 list-none cursor-pointer items-center gap-2 rounded-full bg-transparent px-1.5 text-foreground transition-colors hover:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden"
       >
-        <span className="inline-flex h-4 w-6 overflow-hidden rounded-[3px] ring-1 ring-zinc-200">
+        <span className="inline-flex h-4 w-6 overflow-hidden rounded-[3px] bg-transparent">
           <CurrentFlag className="h-full w-full" />
         </span>
         <span className="text-[0.7rem] font-semibold tracking-[0.14em]">
@@ -108,7 +108,7 @@ export function LanguageSwitcher({ current, label }: LanguageSwitcherProps) {
                   : "text-zinc-700 hover:bg-zinc-50"
               }`}
             >
-              <span className="inline-flex h-4 w-6 shrink-0 overflow-hidden rounded-[3px] ring-1 ring-zinc-200">
+              <span className="inline-flex h-4 w-6 shrink-0 overflow-hidden rounded-[3px] bg-transparent">
                 <Flag className="h-full w-full" />
               </span>
               <span className="text-[0.7rem] font-semibold tracking-[0.14em] text-zinc-500">
@@ -127,7 +127,7 @@ function ChevronIcon() {
   return (
     <svg
       viewBox="0 0 12 12"
-      className="size-3 shrink-0 text-zinc-500 transition-transform group-open:rotate-180"
+      className="size-3 shrink-0 text-current opacity-70 transition-transform group-open:rotate-180"
       aria-hidden="true"
       focusable="false"
     >
