@@ -6,6 +6,7 @@ const es = {
   nav: {
     home: "Inicio",
     services: "Servicios",
+    products: "Productos",
     contact: "Contacto",
     contactCta: "Solicitar diagnóstico",
     clientAccess: "Acceso clientes",
@@ -39,6 +40,20 @@ const es = {
         body: "Atención en la puerta a distancia: se identifica quién llega y se decide quién entra.",
       },
     ],
+  },
+  products: {
+    eyebrow: "Nuestros productos",
+    heading: "Tecnología para tu seguridad",
+    notice: "Catálogo y precios de referencia.",
+    add: "Agregar al carrito",
+    cart: "Carrito de compras",
+    empty: "Tu carrito está vacío.",
+    remove: "Eliminar",
+    total: "Total estimado",
+    clear: "Vaciar carrito",
+    increase: "Aumentar cantidad",
+    decrease: "Disminuir cantidad",
+    unavailable: "Imagen próximamente",
   },
   contact: {
     eyebrow: "Contacto",
@@ -340,7 +355,7 @@ const es = {
     success: "Acceso correcto",
     opening: "Acceso correcto. Abriendo tu panel…",
     badCredentials:
-      "No reconocemos ese correo o contraseña. Prueba el acceso de demostración.",
+      "No reconocemos ese correo o contraseña.",
     demoHint:
       "Cliente de muestra: {email} / {password}. La sesión queda en una cookie httpOnly (chaquin_client_session), no en sessionStorage.",
     panelTitle: "Panel de clientes",
@@ -490,6 +505,7 @@ const en: Dictionary = {
   nav: {
     home: "Home",
     services: "Services",
+    products: "Products",
     contact: "Contact",
     contactCta: "Request a diagnostic",
     clientAccess: "Client access",
@@ -523,6 +539,20 @@ const en: Dictionary = {
         body: "The door is answered remotely: visitors are identified, and you decide who comes in.",
       },
     ],
+  },
+  products: {
+    eyebrow: "Our products",
+    heading: "Technology for your security",
+    notice: "Sample catalog and prices.",
+    add: "Add to cart",
+    cart: "Shopping cart",
+    empty: "Your cart is empty.",
+    remove: "Remove",
+    total: "Estimated total",
+    clear: "Clear cart",
+    increase: "Increase quantity",
+    decrease: "Decrease quantity",
+    unavailable: "Image coming soon",
   },
   contact: {
     eyebrow: "Contact",
@@ -822,7 +852,7 @@ const en: Dictionary = {
     success: "Signed in",
     opening: "Signed in. Opening your panel…",
     badCredentials:
-      "We don't recognize that email or password. Try the demo access.",
+      "We don't recognize that email or password.",
     demoHint:
       "Sample client: {email} / {password}. The session is stored in an httpOnly cookie (chaquin_client_session), not sessionStorage.",
     panelTitle: "Client panel",
@@ -966,6 +996,7 @@ const pt: Dictionary = {
   nav: {
     home: "Início",
     services: "Serviços",
+    products: "Produtos",
     contact: "Contato",
     contactCta: "Solicitar diagnóstico",
     clientAccess: "Acesso clientes",
@@ -999,6 +1030,20 @@ const pt: Dictionary = {
         body: "Atendimento na porta à distância: identifica quem chega e decide quem entra.",
       },
     ],
+  },
+  products: {
+    eyebrow: "Nossos produtos",
+    heading: "Tecnologia para sua segurança",
+    notice: "Catálogo e preços de referência.",
+    add: "Adicionar ao carrinho",
+    cart: "Carrinho de compras",
+    empty: "Seu carrinho está vazio.",
+    remove: "Remover",
+    total: "Total estimado",
+    clear: "Esvaziar carrinho",
+    increase: "Aumentar quantidade",
+    decrease: "Diminuir quantidade",
+    unavailable: "Imagem em breve",
   },
   contact: {
     eyebrow: "Contato",
@@ -1299,7 +1344,7 @@ const pt: Dictionary = {
     success: "Acesso correto",
     opening: "Acesso correto. Abrindo o seu painel…",
     badCredentials:
-      "Não reconhecemos esse e-mail ou senha. Tente o acesso de demonstração.",
+      "Não reconhecemos esse e-mail ou senha.",
     demoHint:
       "Cliente de amostra: {email} / {password}. A sessão fica em um cookie httpOnly (chaquin_client_session), não no sessionStorage.",
     panelTitle: "Painel de clientes",
