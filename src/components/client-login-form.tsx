@@ -1,9 +1,9 @@
+
 "use client";
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { useI18n } from "@/components/locale-provider";
-import { DEMO_CLIENT } from "@/lib/client-demo";
 
 type FormStatus = "idle" | "loading" | "error" | "success";
 
@@ -45,10 +45,6 @@ export function ClientLoginForm() {
 
   return (
     <div className="flex flex-col gap-6">
-      <p className="rounded-sm border border-accent/40 bg-surface px-4 py-3 text-sm text-accent">
-        {t.client.demoAccess}
-      </p>
-
       <form
         className="flex flex-col gap-5"
         method="post"
@@ -62,10 +58,10 @@ export function ClientLoginForm() {
             type="email"
             required
             autoComplete="username"
-            defaultValue={DEMO_CLIENT.email}
             className={fieldClass}
           />
         </label>
+
         <label className="flex flex-col gap-2 text-sm text-muted">
           {t.client.password}
           <input
@@ -73,7 +69,6 @@ export function ClientLoginForm() {
             type="password"
             required
             autoComplete="current-password"
-            defaultValue={DEMO_CLIENT.password}
             className={fieldClass}
           />
         </label>
@@ -103,12 +98,6 @@ export function ClientLoginForm() {
           {t.client.opening}
         </p>
       ) : null}
-
-      <p className="text-xs leading-5 text-muted">
-        {t.client.demoHint
-          .replace("{email}", DEMO_CLIENT.email)
-          .replace("{password}", DEMO_CLIENT.password)}
-      </p>
     </div>
   );
 }

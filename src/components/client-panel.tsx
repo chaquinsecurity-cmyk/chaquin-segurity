@@ -1,7 +1,7 @@
+
 "use client";
 
 import { useState } from "react";
-import { CallSheet } from "@/components/call-sheet";
 import { CameraWall } from "@/components/camera-wall";
 import { ClientHistoryPlayer } from "@/components/client-history-player";
 import { useI18n } from "@/components/locale-provider";
@@ -22,7 +22,6 @@ export function ClientPanel({
   clientName,
   cameras,
   support,
-  contacts = [],
 }: ClientPanelProps) {
   const { t } = useI18n();
   const [tab, setTab] = useState<Tab>("live");
@@ -38,8 +37,8 @@ export function ClientPanel({
             {clientName}
           </h1>
         </div>
+
         <div className="flex flex-wrap gap-2">
-          <CallSheet contacts={contacts} variant="dark" />
           <button
             type="button"
             onClick={() => setTab("live")}
@@ -51,6 +50,7 @@ export function ClientPanel({
           >
             {t.client.live}
           </button>
+
           <button
             type="button"
             onClick={() => setTab("history")}
